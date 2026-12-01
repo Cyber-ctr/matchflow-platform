@@ -55,6 +55,31 @@ python run.py
 
 Open `http://127.0.0.1:5000`.
 
+### Email delivery with Gmail / Google Workspace
+
+The app sends verification and password-reset emails through the configured SMTP server. For Gmail, enable 2-Step Verification and create an App Password in your Google Account. Use that App Password—not your normal Google password—for `MAIL_PASSWORD`.
+
+The `.env.example` file contains SMTP placeholders. Add the values to your local `.env` without overwriting existing secrets:
+
+```text
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-verified-sender@gmail.com
+MAIL_PASSWORD=your-google-app-password
+MAIL_DEFAULT_SENDER=your-verified-sender@gmail.com
+MAIL_USE_TLS=1
+MAIL_USE_SSL=0
+PUBLIC_BASE_URL=http://127.0.0.1:5000
+```
+
+Keep `.env` out of source control. Restart MatchFlow after changing it, then send a test message with:
+
+```powershell
+flask --app wsgi:app send-test-email recipient@example.com
+```
+
+The local `PUBLIC_BASE_URL` is only reachable on this computer. Set it to the deployed HTTPS origin before sending verification or reset links to other users.
+
 Demo accounts created by `seed-demo`:
 
 - Talent: `demo.talent@matchflow.local` / `DemoTalent@123`

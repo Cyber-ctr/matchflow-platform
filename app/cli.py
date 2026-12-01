@@ -17,6 +17,24 @@ SKILLS = [
 
 
 def register_commands(app):
+    @app.cli.command('send-test-email')
+    @click.argument('recipient')
+    def send_test_email(recipient):
+        """Send a one-off SMTP test message to a recipient address."""
+        from app.services.email import send_email
+
+        if send_email(
+            recipient,
+            'MatchFlow SMTP test',
+            'This is a test message from MatchFlow. SMTP delivery is working.',
+        ):
+            click.echo('SMTP test email sent.')
+            return
+        raise click.ClickException(
+            'SMTP test failed. Check MAIL_SERVER, MAIL_PORT, MAIL_USERNAME, '
+            'MAIL_PASSWORD, and the application logs.'
+        )
+
     @app.cli.command('bootstrap-db')
     def bootstrap_db():
         """Create missing tables and safely add missing nullable model columns."""
@@ -91,14 +109,38 @@ def register_commands(app):
     def seed_demo(force):
         """Seed clearly labelled demo users and sample opportunities."""
         from app.models import Job
+        demo_emails = {
+            'demo.talent@matchflow.local': 'talent',
+            'demo.sme@matchflow.local': 'employer',
+        }
         if force:
-            for email in ('demo.talent@matchflow.local', 'demo.sme@matchflow.local'):
+            for email in demo_emails:
                 old = User.query.filter_by(email=email).first()
                 if old:
                     db.session.delete(old)
             db.session.commit()
-        if User.query.filter_by(email='demo.talent@matchflow.local').first():
-            click.echo('Demo data already exists.')
+
+        existing_demo_users = {
+            email: User.query.filter_by(email=email).first()
+            for email in demo_emails
+        }
+        existing_users = {
+            email: user for email, user in existing_demo_users.items() if user
+        }
+        if existing_users and len(existing_users) != len(demo_emails):
+            raise click.ClickException(
+                'Demo data is incomplete. Use `seed-demo --force` to recreate it.'
+            )
+        if existing_users:
+            for email, user in existing_users.items():
+                if user.role != demo_emails[email]:
+                    raise click.ClickException(
+                        f'The demo account {email} has an unexpected role. '
+                        'Use `seed-demo --force` to recreate it.'
+                    )
+                user.is_email_verified = True
+            db.session.commit()
+            click.echo('Demo data already exists; demo accounts are verified.')
             return
         skills = {s.name: s for s in Skill.query.all()}
         talent_user = User(

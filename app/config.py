@@ -18,6 +18,14 @@ def database_uri():
 
 class Config:
     SECRET_KEY = os.getenv('SECRET_KEY', 'change-me-in-production')
+    MAIL_SERVER = os.getenv('MAIL_SERVER', '')
+    MAIL_PORT = int(os.getenv('MAIL_PORT', '587'))
+    MAIL_USERNAME = os.getenv('MAIL_USERNAME', '')
+    MAIL_PASSWORD = os.getenv('MAIL_PASSWORD', '')
+    MAIL_DEFAULT_SENDER = os.getenv('MAIL_DEFAULT_SENDER', '')
+    MAIL_USE_TLS = os.getenv('MAIL_USE_TLS', '1').strip().lower() in {'1', 'true', 'yes', 'on'}
+    MAIL_USE_SSL = os.getenv('MAIL_USE_SSL', '0').strip().lower() in {'1', 'true', 'yes', 'on'}
+    PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', '').rstrip('/')
     SQLALCHEMY_DATABASE_URI = database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {

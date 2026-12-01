@@ -5,6 +5,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from app.extensions import db, limiter
 from app.models import User
 from app.services.email import send_email
+from app.utils.urls import build_public_url
 
 bp = Blueprint('verify', __name__, url_prefix='/auth')
 
@@ -19,8 +20,8 @@ def build_token(email):
 
 
 def send_verification_email(user):
-    verify_url = url_for(
-        'verify.verify', token=build_token(user.email), _external=True,
+    verify_url = build_public_url(
+        'verify.verify', token=build_token(user.email),
     )
     return send_email(
         user.email,

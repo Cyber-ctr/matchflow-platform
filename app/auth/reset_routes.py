@@ -4,6 +4,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from app.extensions import db
 from app.models import User
+from app.utils.urls import build_public_url
 
 bp = Blueprint('password_reset', __name__, url_prefix='/auth')
 
@@ -19,7 +20,7 @@ def request_reset():
     user = User.query.filter_by(email=email).first()
     if user:
         token = serializer().dumps(user.email)
-        reset_url = url_for('password_reset.reset_password', token=token, _external=True)
+        reset_url = build_public_url('password_reset.reset_password', token=token)
         from app.services.email import send_email
         sent = send_email(
             email,
