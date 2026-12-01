@@ -16,6 +16,7 @@ MatchFlow is a mobile-first talent marketplace for Cameroon-focused SME hiring, 
 - Saved opportunities
 - In-platform messaging and notifications
 - Apprenticeship records and acceptance/management workflow
+- Apprenticeship learning milestones with talent evidence submissions and employer feedback
 - Skill assessments and scoring
 - Reviews and feedback records
 - Payment data model + provider-neutral payment service
@@ -36,7 +37,7 @@ MatchFlow is a mobile-first talent marketplace for Cameroon-focused SME hiring, 
 
 ## Important production note
 
-This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP password-reset delivery and Mobile Money payment processing require your own provider credentials and business onboarding. The payment service intentionally creates pending records instead of pretending to execute a live transaction without credentials.
+This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MatchFlow’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
 
 ## 1. Local setup — Windows
 
@@ -167,7 +168,7 @@ MatchFlow_Production/
 
 ## 8. Recommended next engineering steps
 
-1. Connect your chosen Mobile Money providers through `app/services/payments.py` and add webhook verification.
+1. Integrate PayUnit checkout and disbursements through `app/services/payments.py` after obtaining the official API specification and merchant credentials; verify callbacks against PayUnit transaction status before updating payment records.
 2. Configure SMTP for email verification. Verified email is required for applications, messaging, job posting, billing and identity/business verification requests.
 3. Configure the generic manual identity/business review process to match applicable compliance rules before requesting sensitive evidence; the current workflow does not collect identity documents.
 4. Set `RATELIMIT_STORAGE_URI` to a shared Redis/Valkey URL for multi-instance deployments. Docker Compose includes a Valkey service for local and self-hosted use.

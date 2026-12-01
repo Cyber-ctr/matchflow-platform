@@ -45,6 +45,7 @@
 - Templates are mobile-first and do not depend on a large JavaScript framework.
 - The API namespace is versioned so native apps can be introduced later without rewriting core services.
 - Services contain matching, notification and payment logic so those components can evolve independently.
+- Apprenticeship milestones record planned outcomes, talent evidence submissions, and employer reviews as a structured learning journey.
 - `app/services/storage.py` keeps upload handling provider-neutral: local storage is used for development, while an S3-compatible bucket is selected when configured.
 - Application logs are JSON with request IDs; configure `SENTRY_DSN` to forward unhandled errors to Sentry without sending default PII.
 - User and opportunity reports enter an admin review queue. Moderation decisions are audited and are not automated based on report counts.

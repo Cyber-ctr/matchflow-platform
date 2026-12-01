@@ -31,7 +31,7 @@ def checkout():
     plan_key = request.form.get('plan')
     provider = request.form.get('provider', 'manual')
     plan = PLANS.get(plan_key)
-    if not plan or provider not in {'manual', 'mtn_momo', 'orange_money'}:
+    if not plan or provider != 'manual':
         flash('Invalid plan or payment provider.', 'error')
         return redirect(url_for('billing.billing'))
     payment = PaymentService().create_pending(
@@ -42,7 +42,7 @@ def checkout():
     )
     db.session.commit()
     flash(
-        f"Checkout reference {payment.reference} created. Connect the provider gateway to complete payment.",
+        f"Pending reference {payment.reference} created. No payment was processed; PayUnit checkout is not connected yet.",
         'info',
     )
     return redirect(url_for('billing.billing'))

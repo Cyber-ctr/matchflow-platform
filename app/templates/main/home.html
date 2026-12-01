@@ -1,38 +1,117 @@
 {% extends 'base.html' %}
-{% block title %}Find junior talent. Build stronger teams
-{% endblock %}
+{% block title %}Skills become proof. Proof becomes opportunity.{% endblock %}
 {% block content %}
-<section class="hero"><div class="container hero-grid"><div class="hero-copy"><div class="eyebrow">TALENT · APPRENTICESHIPS · SME HIRING</div>
-    <h1>Find the right people.
-         <span>Grow faster.</span>
-        </h1>
-        <p class="lead">MatchFlow connects Cameroonian SMEs with verified junior developers, designers and bookkeepers—then helps both sides turn opportunities into real work experience.</p>
-        <div class="hero-actions">
-            <a class="button" href="{{ url_for('main.jobs') }}">Explore opportunities</a>
-            <a class="button button-outline" href="{{ url_for('auth.register') }}">Create your MatchFlow profile</a></div>
-            <div class="trust-row"><span>✓ Skills-first matching</span>
-                <span>✓ Apprenticeship ready</span>
-                <span>✓ Mobile-first PWA</span>
-            </div>
+<section class="hero hero-home">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">CAMEROON-FIRST · SKILLS-LED · HUMAN</p>
+      <h1>Give potential a way to <span>prove itself.</span></h1>
+      <p class="lead">MatchFlow helps Cameroon’s SMEs meet emerging talent through practical opportunities, guided apprenticeships and visible progress—not just a CV.</p>
+      <div class="hero-actions">
+        <a class="button" href="{{ url_for('main.jobs') }}">Explore opportunities <span aria-hidden="true">→</span></a>
+        <a class="button button-outline" href="{{ url_for('auth.register') }}">Build your MatchFlow profile</a>
+      </div>
+      <div class="trust-row" aria-label="MatchFlow strengths">
+        <span>Skills before credentials</span>
+        <span>Progress you can see</span>
+        <span>Made for local teams</span>
+      </div>
+    </div>
+    <div class="hero-card journey-preview" aria-label="Example apprenticeship journey">
+      <div class="journey-preview-head">
+        <div>
+          <span class="journey-label">THE MATCHFLOW METHOD</span>
+          <h2>Learn by doing.</h2>
         </div>
-        <div class="hero-card">
-            <div class="hero-card-top">
-                <span class="status-dot">
-                                    </span> MatchFlow live marketplace
-                                </div>
-                                <div class="match-card">
-                                    <div class="avatar avatar-blue">JS
-                                    </div>
-                                    <div><strong>Junior Frontend Developer</strong>
-                                        <small>Douala · Hybrid · Apprenticeship</small>
-                                        <span class="match-pill">94% match</span>
-                                    </div>
-                                </div>
-                                <div class="match-card">
-                                    <div class="avatar avatar-green">GD</div>
-                                    <div><strong>Graphic Designer</strong>
-                                        <small>Yaoundé · Freelance · Part-time</small><span class="match-pill green">89% match</span></div></div><div class="match-card"><div class="avatar avatar-gold">BK</div><div><strong>Bookkeeping Assistant</strong><small>Buea · On-site · Junior role</small><span class="match-pill gold">86% match</span></div></div></div></div></section>
-<section class="section"><div class="container"><div class="section-heading"><div><p class="kicker">WHY MATCHFLOW</p><h2>Built around the real gap.</h2></div><p>Graduates need experience. SMEs need affordable, capable talent. MatchFlow creates a trusted bridge between the two.</p></div><div class="feature-grid"><article><div class="feature-icon">↔</div><h3>Better matching</h3><p>Compare skills, availability, location and work preferences before you apply or shortlist.</p></article><article><div class="feature-icon">✓</div><h3>Verified talent</h3><p>Profiles can build trust through practical assessments, portfolio evidence, references and employer feedback.</p></article><article><div class="feature-icon">↗</div><h3>Apprenticeship pipeline</h3><p>Start with structured apprenticeship opportunities and grow successful juniors into freelancers or employees.</p></article></div></div></section>
-<section class="section section-muted"><div class="container"><div class="section-heading"><div><p class="kicker">LATEST OPPORTUNITIES</p><h2>Start where the work is.</h2></div><a href="{{ url_for('main.jobs') }}" class="text-link">View all →</a></div><div class="job-grid">{% for job in featured %}<a class="job-card" href="{{ url_for('main.job_detail', job_id=job.id) }}"><div class="job-top"><span class="category-tag">{{ job.category }}</span><span>{{ job.engagement_type }}</span></div><h3>{{ job.title }}</h3><p>{{ job.employer.business_name }} · {{ job.city or 'Cameroon' }}</p><div class="job-bottom"><span>{{ job.work_type }}</span><strong>{{ job.salary_min|money if job.salary_min else 'Pay negotiable' }}</strong></div><span class="job-card-action" aria-hidden="true">View opportunity <span>→</span></span></a>{% else %}<div class="empty-state"><h3>No opportunities yet</h3><p>Employer listings will appear here once MatchFlow is seeded with live opportunities.</p><a class="button button-outline" href="{{ url_for('main.jobs') }}">Browse all opportunities</a></div>{% endfor %}</div></div></section>
-<section class="cta"><div class="container cta-inner"><div><p class="kicker">READY TO BUILD THE NETWORK?</p><h2>Join the first wave of MatchFlow users.</h2><p>Start with a profile today and become part of a skills-first hiring community.</p></div><a class="button button-light" href="{{ url_for('auth.register') }}">Get started</a></div></section>
+        <span class="journey-live"><span class="status-dot"></span> A clearer first step</span>
+      </div>
+      <div class="journey-track">
+        <article class="journey-step journey-step-done">
+          <span class="journey-number">01</span>
+          <div><strong>Set the goal</strong><small>Agree on a real outcome</small></div>
+          <span class="journey-check" aria-hidden="true">✓</span>
+        </article>
+        <article class="journey-step journey-step-active">
+          <span class="journey-number">02</span>
+          <div><strong>Make the work</strong><small>Practice with a local team</small></div>
+          <span class="journey-progress" aria-hidden="true"></span>
+        </article>
+        <article class="journey-step">
+          <span class="journey-number">03</span>
+          <div><strong>Show your proof</strong><small>Submit work and reflection</small></div>
+          <span class="journey-marker" aria-hidden="true"></span>
+        </article>
+        <article class="journey-step">
+          <span class="journey-number">04</span>
+          <div><strong>Grow your next move</strong><small>Turn progress into opportunity</small></div>
+          <span class="journey-marker" aria-hidden="true"></span>
+        </article>
+      </div>
+      <p class="journey-footnote">Every step is a chance to build skill, confidence and a stronger story of work.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div><p class="kicker">MORE THAN A JOB BOARD</p><h2>Make early-career work count.</h2></div>
+      <p>Great potential deserves more than a profile view. MatchFlow brings opportunity, coaching and proof of progress into one practical journey.</p>
+    </div>
+    <div class="feature-grid">
+      <article>
+        <div class="feature-icon">01</div>
+        <h3>Start with real skills</h3>
+        <p>Show what you can do through your skills, portfolio, assessments and work preferences.</p>
+      </article>
+      <article>
+        <div class="feature-icon">02</div>
+        <h3>Make the next step clear</h3>
+        <p>Employers can shape apprenticeships around milestones, target dates and outcomes that matter.</p>
+      </article>
+      <article>
+        <div class="feature-icon">03</div>
+        <h3>Build proof together</h3>
+        <p>Talent submits work for review. Supervisors recognize progress with focused, useful feedback.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted">
+  <div class="container">
+    <div class="section-heading">
+      <div><p class="kicker">LATEST OPPORTUNITIES</p><h2>Find your next first.</h2></div>
+      <a href="{{ url_for('main.jobs') }}" class="text-link">View all opportunities <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="job-grid">
+      {% for job in featured %}
+      <a class="job-card" href="{{ url_for('main.job_detail', job_id=job.id) }}">
+        <div class="job-top"><span class="category-tag">{{ job.category }}</span><span>{{ job.engagement_type }}</span></div>
+        <h3>{{ job.title }}</h3>
+        <p>{{ job.employer.business_name }} · {{ job.city or 'Cameroon' }}</p>
+        <div class="job-bottom"><span>{{ job.work_type }}</span><strong>{{ job.salary_min|money if job.salary_min else 'Pay negotiable' }}</strong></div>
+        <span class="job-card-action" aria-hidden="true">View opportunity <span>→</span></span>
+      </a>
+      {% else %}
+      <div class="empty-state">
+        <h3>Good work starts with a first opportunity.</h3>
+        <p>New employer listings will appear here as they join the MatchFlow community.</p>
+        <a class="button button-outline" href="{{ url_for('main.jobs') }}">Browse all opportunities</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container cta-inner">
+    <div>
+      <p class="kicker">YOUR NEXT CHAPTER STARTS HERE</p>
+      <h2>Turn a first chance into lasting proof.</h2>
+      <p>Join a growing network where young talent and ambitious businesses move forward together.</p>
+    </div>
+    <a class="button button-light" href="{{ url_for('auth.register') }}">Join MatchFlow</a>
+  </div>
+</section>
 {% endblock %}

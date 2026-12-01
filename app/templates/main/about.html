@@ -1,1 +1,27 @@
-{% extends 'base.html' %}{% block title %}How MatchFlow works{% endblock %}{% block content %}<section class="page-hero"><div class="container"><p class="kicker">HOW IT WORKS</p><h1>A career pipeline, not just a job board.</h1><p>MatchFlow is designed around the journey from skill → opportunity → experience → employment.</p></div></section><section class="section"><div class="container steps"><article><span>01</span><h2>Create a profile</h2><p>Talent builds a skills-first profile. SMEs create a verified business profile and define what they need.</p></article><article><span>02</span><h2>Match</h2><p>MatchFlow ranks opportunities and candidates using skills, work type, location and trust signals.</p></article><article><span>03</span><h2>Work</h2><p>Users apply, message, interview, hire and manage apprenticeship arrangements inside the platform.</p></article><article><span>04</span><h2>Build proof</h2><p>Successful work creates reviews, assessments and experience that strengthen future matches.</p></article></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}A clearer path from skill to work{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker">HOW MATCHFLOW WORKS</p>
+    <h1>A career pipeline, built around proof.</h1>
+    <p>MatchFlow helps emerging talent and Cameroon’s SMEs move from a first connection to confident, measurable progress.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="steps">
+      <article><span>01</span><h2>Show your strengths</h2><p>Talent profiles bring together practical skills, work preferences, portfolios and assessments. SMEs explain what they need and who they can coach.</p></article>
+      <article><span>02</span><h2>Find the right start</h2><p>Skills-first opportunity discovery helps people find work that fits their abilities, location and goals.</p></article>
+      <article><span>03</span><h2>Agree on the work</h2><p>For apprenticeships, employers set clear objectives and milestones so expectations are visible to both sides.</p></article>
+      <article><span>04</span><h2>Build proof together</h2><p>Talent shares work and reflections. Supervisors review progress and offer useful feedback that supports the next opportunity.</p></article>
+    </div>
+  </div>
+</section>
+<section class="cta">
+  <div class="container cta-inner">
+    <div><p class="kicker">POTENTIAL, MADE VISIBLE</p><h2>Start with what you can do next.</h2><p>Build your profile or meet the emerging talent ready to grow with your business.</p></div>
+    <a class="button button-light" href="{{ url_for('auth.register') }}">Join MatchFlow</a>
+  </div>
+</section>
+{% endblock %}

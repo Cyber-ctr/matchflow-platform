@@ -1,1 +1,96 @@
-{% extends 'base.html' %}{% block title %}Manage apprenticeship{% endblock %}{% block content %}<section class="page-hero"><div class="container"><p class="kicker">EMPLOYER</p><h1>Manage apprenticeship</h1><p>{{ apprenticeship.application.talent.full_name }} · {{ apprenticeship.application.job.title }}</p></div></section><section class="section"><div class="container form-shell"><form method="post" class="form-stack card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Status<select name="status"><option {% if apprenticeship.status == 'proposed' %}selected{% endif %}>proposed</option><option {% if apprenticeship.status == 'active' %}selected{% endif %}>active</option><option {% if apprenticeship.status == 'paused' %}selected{% endif %}>paused</option><option {% if apprenticeship.status == 'completed' %}selected{% endif %}>completed</option><option {% if apprenticeship.status == 'cancelled' %}selected{% endif %}>cancelled</option></select></label><div class="two-col"><label>Supervisor name<input name="supervisor_name" value="{{ apprenticeship.supervisor_name or '' }}"></label><label>Supervisor phone<input name="supervisor_phone" value="{{ apprenticeship.supervisor_phone or '' }}"></label></div><label>Allowance (FCFA)<input type="number" name="allowance" value="{{ apprenticeship.allowance or '' }}"></label><label>Objectives<textarea name="objectives" rows="5">{{ apprenticeship.objectives or '' }}</textarea></label><label>Terms<textarea name="terms" rows="5">{{ apprenticeship.terms or '' }}</textarea></label><button class="button">Save apprenticeship</button></form></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Manage apprenticeship{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker">APPRENTICESHIP JOURNEY</p>
+    <h1>Coach the work. Recognize the progress.</h1>
+    <p>{{ apprenticeship.application.talent.full_name }} · {{ apprenticeship.application.job.title }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container form-shell">
+    <form method="post" class="form-stack card">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Status
+        <select name="status">
+          {% for status in ['proposed', 'active', 'paused', 'completed', 'cancelled'] %}
+          <option value="{{ status }}" {% if apprenticeship.status == status %}selected{% endif %}>{{ status|title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="two-col">
+        <label>Supervisor name<input name="supervisor_name" value="{{ apprenticeship.supervisor_name or '' }}"></label>
+        <label>Supervisor phone<input name="supervisor_phone" value="{{ apprenticeship.supervisor_phone or '' }}"></label>
+      </div>
+      <label>Allowance (FCFA)<input type="number" min="0" step="1" name="allowance" value="{{ apprenticeship.allowance or '' }}"></label>
+      <label>Objectives<textarea name="objectives" rows="4">{{ apprenticeship.objectives or '' }}</textarea></label>
+      <label>Terms<textarea name="terms" rows="4">{{ apprenticeship.terms or '' }}</textarea></label>
+      <button class="button">Save apprenticeship</button>
+    </form>
+
+    <section class="milestone-section" aria-labelledby="milestone-heading">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">PROOF OF PROGRESS</p>
+          <h2 id="milestone-heading">Learning milestones</h2>
+        </div>
+        <p>Break the placement into clear outcomes. Review submitted evidence and leave useful feedback.</p>
+      </div>
+
+      <div class="milestone-list">
+        {% for milestone in apprenticeship.milestones %}
+        <article class="milestone-card">
+          <div class="milestone-heading">
+            <div>
+              <span class="milestone-index">Milestone {{ loop.index }}</span>
+              <h3>{{ milestone.title }}</h3>
+            </div>
+            <span class="milestone-status milestone-{{ milestone.status }}">{{ milestone.status|replace('_', ' ')|title }}</span>
+          </div>
+          {% if milestone.description %}<p>{{ milestone.description }}</p>{% endif %}
+          {% if milestone.due_date %}<p class="milestone-meta">Target date: {{ milestone.due_date|dt }}</p>{% endif %}
+          {% if milestone.evidence_note %}
+          <div class="milestone-evidence">
+            <strong>Talent reflection</strong>
+            <p>{{ milestone.evidence_note }}</p>
+            {% if milestone.evidence_url %}<a href="{{ milestone.evidence_url }}" target="_blank" rel="noopener noreferrer">Open submitted evidence</a>{% endif %}
+          </div>
+          {% endif %}
+          {% if milestone.employer_feedback %}
+          <div class="milestone-feedback"><strong>Your feedback</strong><p>{{ milestone.employer_feedback }}</p></div>
+          {% endif %}
+          {% if milestone.status == 'submitted' %}
+          <form method="post" action="{{ url_for('employer_apprenticeships.review_milestone', apprenticeship_id=apprenticeship.id, milestone_id=milestone.id) }}" class="form-stack milestone-review">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Feedback<textarea name="feedback" rows="3" maxlength="2000" placeholder="Give specific, constructive feedback. Required when requesting a revision."></textarea></label>
+            <div class="milestone-actions">
+              <button class="button button-small" name="decision" value="complete">Approve milestone</button>
+              <button class="button button-small button-outline" name="decision" value="request_revision">Request revision</button>
+            </div>
+          </form>
+          {% endif %}
+        </article>
+        {% else %}
+        <div class="empty-state">
+          <h3>Make progress visible from day one.</h3>
+          <p>Add the first outcome the apprentice should work toward.</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if apprenticeship.status in ['proposed', 'active'] and apprenticeship.milestones|length < 12 %}
+      <form method="post" action="{{ url_for('employer_apprenticeships.add_milestone', apprenticeship_id=apprenticeship.id) }}" class="form-stack card milestone-create">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h3>Add a learning milestone</h3>
+        <label>Outcome title<input name="title" maxlength="160" required placeholder="e.g. Build and present a mobile-friendly landing page"></label>
+        <label>What good looks like<textarea name="description" rows="3" maxlength="1000" placeholder="Describe the skills or deliverable the apprentice should demonstrate."></textarea></label>
+        <label>Target date<input type="date" name="due_date"></label>
+        <button class="button button-outline">Add milestone</button>
+      </form>
+      {% endif %}
+      <p class="muted">Allowance transfers are not automated. Record or arrange payments manually until PayUnit's official disbursement integration is configured.</p>
+    </section>
+  </div>
+</section>
+{% endblock %}

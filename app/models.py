@@ -216,6 +216,29 @@ class Apprenticeship(TimestampMixin, db.Model):
     completion_note = db.Column(db.Text)
 
     application = db.relationship('Application', back_populates='apprenticeship')
+    milestones = db.relationship(
+        'ApprenticeshipMilestone', back_populates='apprenticeship',
+        cascade='all, delete-orphan', order_by='ApprenticeshipMilestone.id',
+    )
+
+
+class ApprenticeshipMilestone(TimestampMixin, db.Model):
+    __tablename__ = 'apprenticeship_milestones'
+    id = db.Column(db.Integer, primary_key=True)
+    apprenticeship_id = db.Column(
+        db.Integer, db.ForeignKey('apprenticeships.id'), nullable=False, index=True,
+    )
+    title = db.Column(db.String(160), nullable=False)
+    description = db.Column(db.String(1000), nullable=False, default='')
+    due_date = db.Column(db.Date)
+    status = db.Column(db.String(30), nullable=False, default='planned')
+    evidence_note = db.Column(db.Text)
+    evidence_url = db.Column(db.String(500))
+    submitted_at = db.Column(db.DateTime)
+    employer_feedback = db.Column(db.Text)
+    reviewed_at = db.Column(db.DateTime)
+
+    apprenticeship = db.relationship('Apprenticeship', back_populates='milestones')
 
 
 class Notification(TimestampMixin, db.Model):
