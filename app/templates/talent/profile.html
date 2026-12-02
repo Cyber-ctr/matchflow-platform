@@ -5,76 +5,160 @@
   <div class="container">
     <p class="kicker">TALENT PROFILE</p>
     <h1>Show employers what you can do.</h1>
-    <p>Your profile powers matching and verification.</p>
+    <p>Your profile powers matching and gives employers a clearer view of your skills and experience.</p>
   </div>
 </section>
 <section class="section">
-  <div class="container form-shell">
-    <div class="card">
-      <h2>Talent identity verification</h2>
-      <p class="muted">Status: {{ talent.verification_status|replace('_', ' ')|title }}. Do not submit identity numbers or upload identity documents here.</p>
-      {% if talent.verification_review_notes %}<p>{{ talent.verification_review_notes }}</p>{% endif %}
+  <div class="container form-shell profile-settings">
+    <section class="card profile-status-card" aria-labelledby="talent-verification-heading">
+      <div class="profile-card-heading">
+        <div>
+          <p class="kicker">TRUST & SAFETY</p>
+          <h2 id="talent-verification-heading">Identity verification</h2>
+        </div>
+        <span class="status status-{{ talent.verification_status }}">{{ talent.verification_status|replace('_', ' ')|title }}</span>
+      </div>
+      <p class="muted">Do not submit identity numbers or upload identity documents here.</p>
+      {% if talent.verification_review_notes %}
+      <div class="profile-review-note">
+        <strong>Review note</strong>
+        <p>{{ talent.verification_review_notes }}</p>
+      </div>
+      {% endif %}
       {% if talent.verification_status != 'pending' and talent.verification_status != 'verified' %}
       <form method="post" action="{{ url_for('talent.request_verification') }}" class="form-stack">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Context for the reviewer (optional)<textarea name="verification_note" maxlength="1000" rows="3" placeholder="Share non-sensitive context relevant to reviewing your profile."></textarea></label>
-        <button class="button button-outline">Request identity verification</button>
+        <label for="talent-verification-note">Context for the reviewer <span class="muted">(optional)</span></label>
+        <textarea id="talent-verification-note" name="verification_note" maxlength="1000" rows="3" aria-describedby="talent-verification-help" placeholder="Share non-sensitive context relevant to reviewing your profile."></textarea>
+        <small id="talent-verification-help">Avoid sharing confidential information or identity document details.</small>
+        <button class="button button-outline" type="submit">Request identity verification</button>
       </form>
+      {% elif talent.verification_status == 'pending' %}
+      <p class="profile-status-hint">Your request is waiting for review. You can continue updating your talent profile below.</p>
       {% endif %}
-    </div>
-    <form method="post" class="form-stack card">
+    </section>
+
+    <form method="post" class="form-stack card profile-editor">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="two-col">
-        <label>Full name<input name="full_name" required value="{{ talent.full_name }}"></label>
-        <label>Headline<input name="headline" value="{{ talent.headline or '' }}" placeholder="Junior Frontend Developer"></label>
+      <div class="profile-card-heading">
+        <div>
+          <p class="kicker">PROFILE DETAILS</p>
+          <h2>Tell your story</h2>
+        </div>
       </div>
-      <div class="two-col">
-        <label>Phone<input name="phone" value="{{ talent.phone or '' }}"></label>
-        <label>City<input name="city" value="{{ talent.city or '' }}"></label>
-      </div>
-      <label>Bio<textarea name="bio" rows="5" placeholder="Tell employers what makes you valuable.">{{ talent.bio or '' }}</textarea></label>
-      <div class="two-col">
-        <label>Education<input name="education" value="{{ talent.education or '' }}"></label>
-        <label>Experience<select name="experience_level"><option {% if talent.experience_level == 'Junior' %}selected{% endif %}>Junior</option><option {% if talent.experience_level == 'Intermediate' %}selected{% endif %}>Intermediate</option><option {% if talent.experience_level == 'Senior' %}selected{% endif %}>Senior</option></select></label>
-      </div>
-      <div class="two-col">
-        <label>Availability<select name="availability"><option {% if talent.availability == "Available" %}selected{% endif %}>Available</option><option {% if talent.availability == "Part-time" %}selected{% endif %}>Part-time</option><option {% if talent.availability == "Unavailable" %}selected{% endif %}>Unavailable</option></select></label>
-        <label>Expected rate (FCFA)<input type="number" name="expected_rate" value="{{ talent.expected_rate or '' }}"></label>
-      </div>
-      <div class="two-col">
-        <label>Portfolio URL<input type="url" name="portfolio_url" value="{{ talent.portfolio_url or '' }}"></label>
-        <label>GitHub URL<input type="url" name="github_url" value="{{ talent.github_url or '' }}"></label>
-      </div>
-      <label>LinkedIn URL<input type="url" name="linkedin_url" value="{{ talent.linkedin_url or '' }}"></label>
-      <fieldset>
+      <p class="muted profile-form-intro">Add the details employers need to understand your strengths, goals, and availability.</p>
+
+      <section class="profile-form-section" aria-labelledby="talent-basics-heading">
+        <h3 id="talent-basics-heading">Basic information</h3>
+        <div class="two-col">
+          <label for="talent-full-name">Full name
+            <input id="talent-full-name" name="full_name" required value="{{ talent.full_name }}" autocomplete="name">
+          </label>
+          <label for="talent-headline">Professional headline <span class="muted">(optional)</span>
+            <input id="talent-headline" name="headline" value="{{ talent.headline or '' }}" placeholder="Junior Frontend Developer">
+          </label>
+        </div>
+        <div class="two-col">
+          <label for="talent-phone">Phone <span class="muted">(optional)</span>
+            <input id="talent-phone" name="phone" type="tel" value="{{ talent.phone or '' }}" autocomplete="tel">
+          </label>
+          <label for="talent-city">City <span class="muted">(optional)</span>
+            <input id="talent-city" name="city" value="{{ talent.city or '' }}" autocomplete="address-level2">
+          </label>
+        </div>
+        <label for="talent-bio">About you <span class="muted">(optional)</span>
+          <textarea id="talent-bio" name="bio" rows="5" placeholder="Describe the work you enjoy, what you are learning, and the strengths you bring.">{{ talent.bio or '' }}</textarea>
+        </label>
+      </section>
+
+      <section class="profile-form-section" aria-labelledby="talent-experience-heading">
+        <h3 id="talent-experience-heading">Experience and preferences</h3>
+        <div class="two-col">
+          <label for="talent-education">Education <span class="muted">(optional)</span>
+            <input id="talent-education" name="education" value="{{ talent.education or '' }}">
+          </label>
+          <label for="talent-experience">Experience level
+            <select id="talent-experience" name="experience_level">
+              <option {% if talent.experience_level == 'Junior' %}selected{% endif %}>Junior</option>
+              <option {% if talent.experience_level == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+              <option {% if talent.experience_level == 'Senior' %}selected{% endif %}>Senior</option>
+            </select>
+          </label>
+        </div>
+        <div class="two-col">
+          <label for="talent-availability">Availability
+            <select id="talent-availability" name="availability">
+              <option {% if talent.availability == "Available" %}selected{% endif %}>Available</option>
+              <option {% if talent.availability == "Part-time" %}selected{% endif %}>Part-time</option>
+              <option {% if talent.availability == "Unavailable" %}selected{% endif %}>Unavailable</option>
+            </select>
+          </label>
+          <label for="talent-rate">Expected rate (FCFA) <span class="muted">(optional)</span>
+            <input id="talent-rate" type="number" min="0" name="expected_rate" value="{{ talent.expected_rate or '' }}" placeholder="0">
+          </label>
+        </div>
+      </section>
+
+      <section class="profile-form-section" aria-labelledby="talent-links-heading">
+        <h3 id="talent-links-heading">Portfolio and links</h3>
+        <div class="two-col">
+          <label for="talent-portfolio">Portfolio URL <span class="muted">(optional)</span>
+            <input id="talent-portfolio" type="url" name="portfolio_url" value="{{ talent.portfolio_url or '' }}" placeholder="https://">
+          </label>
+          <label for="talent-github">GitHub URL <span class="muted">(optional)</span>
+            <input id="talent-github" type="url" name="github_url" value="{{ talent.github_url or '' }}" placeholder="https://github.com/">
+          </label>
+        </div>
+        <label for="talent-linkedin">LinkedIn URL <span class="muted">(optional)</span>
+          <input id="talent-linkedin" type="url" name="linkedin_url" value="{{ talent.linkedin_url or '' }}" placeholder="https://linkedin.com/">
+        </label>
+      </section>
+
+      <fieldset class="profile-skills">
         <legend>Your skills</legend>
+        <p class="muted">Select skills you can demonstrate. They help employers find relevant profiles.</p>
         <div class="skill-checks">
           {% for skill in skills %}
-          <label class="checkbox"><input type="checkbox" name="skills" value="{{ skill.id }}" {% if skill in talent.skills %}checked{% endif %}> {{ skill.name }}</label>
+          <label class="checkbox"><input type="checkbox" name="skills" value="{{ skill.id }}" {% if skill in talent.skills %}checked{% endif %}>{{ skill.name }}</label>
+          {% else %}
+          <p class="muted">No skills are available yet.</p>
           {% endfor %}
         </div>
       </fieldset>
-      <button class="button">Save profile</button>
+      <div class="profile-form-actions">
+        <p>You can update your profile at any time.</p>
+        <button class="button" type="submit">Save profile</button>
+      </div>
     </form>
-    <div class="card" style="margin-top:15px">
-      <h3>Profile photo</h3>
-      {% if talent.avatar_filename %}<img src="{{ url_for('cv.download_avatar', user_id=current_user.id) }}" alt="Your profile photo" width="96" height="96">{% endif %}
-      <p class="muted">JPG, PNG or WEBP. Maximum upload size is 5 MB.</p>
-      <form method="post" action="{{ url_for('cv.upload_avatar') }}" enctype="multipart/form-data" class="form-stack">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp" required>
-        <button class="button button-outline">Upload photo</button>
-      </form>
-    </div>
-    <div class="card" style="margin-top:15px">
-      <h3>CV</h3>
-      <p class="muted">Upload a PDF, DOC or DOCX up to 5 MB. Employers can only access a CV when viewing a talent profile.</p>
-      {% if talent.cv_filename %}<p><a class="text-link" href="{{ url_for('cv.download_self') }}">Download your current CV →</a></p>{% endif %}
-      <form method="post" action="{{ url_for('cv.upload') }}" enctype="multipart/form-data" class="form-stack">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="file" name="cv" accept=".pdf,.doc,.docx" required>
-        <button class="button button-outline">Upload CV</button>
-      </form>
+
+    <div class="profile-upload-grid">
+      <section class="card profile-upload-card" aria-labelledby="profile-photo-heading">
+        <h2 id="profile-photo-heading">Profile photo</h2>
+        {% if talent.avatar_filename %}
+        <img class="profile-preview" src="{{ url_for('cv.download_avatar', user_id=current_user.id) }}" alt="Your current profile photo" width="96" height="96">
+        {% endif %}
+        <p class="muted">JPG, PNG or WEBP · Maximum 5 MB.</p>
+        <form method="post" action="{{ url_for('cv.upload_avatar') }}" enctype="multipart/form-data" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="talent-avatar" class="visually-hidden">Choose profile photo</label>
+          <input id="talent-avatar" type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp" required>
+          <button class="button button-outline" type="submit">{{ 'Update photo' if talent.avatar_filename else 'Upload photo' }}</button>
+        </form>
+      </section>
+
+      <section class="card profile-upload-card" aria-labelledby="profile-cv-heading">
+        <h2 id="profile-cv-heading">CV</h2>
+        <p class="muted">PDF, DOC or DOCX · Maximum 5 MB. Employers can access your CV from your talent profile.</p>
+        {% if talent.cv_filename %}
+        <p><a class="text-link" href="{{ url_for('cv.download_self') }}">Download your current CV <span aria-hidden="true">→</span></a></p>
+        {% endif %}
+        <form method="post" action="{{ url_for('cv.upload') }}" enctype="multipart/form-data" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="talent-cv" class="visually-hidden">Choose CV file</label>
+          <input id="talent-cv" type="file" name="cv" accept=".pdf,.doc,.docx" required>
+          <button class="button button-outline" type="submit">{{ 'Replace CV' if talent.cv_filename else 'Upload CV' }}</button>
+        </form>
+      </section>
     </div>
   </div>
 </section>

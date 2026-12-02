@@ -1,1 +1,71 @@
-{% extends 'base.html' %}{% block title %}Talent dashboard{% endblock %}{% block content %}<section class="dashboard-head"><div class="container"><p class="kicker">TALENT DASHBOARD</p><div class="dashboard-title"><div><h1>Welcome, {{ talent.full_name or current_user.email }}</h1><p>{{ talent.headline or 'Complete your profile to improve your matches.' }}</p></div><a class="button" href="{{ url_for('talent.profile') }}">Edit profile</a></div></div></section><section class="section"><div class="container"><div class="stats-grid"><div class="stat"><span>Trust score</span><strong>{{ talent.trust_score }}/100</strong></div><div class="stat"><span>Applications</span><strong>{{ applications|length }}</strong></div><div class="stat"><span>Verification</span><strong>{{ talent.verification_status|replace('_', ' ')|title }}</strong></div><div class="stat"><span>Availability</span><strong>{{ talent.availability }}</strong></div></div><div class="section-heading"><div><p class="kicker">RECOMMENDED</p><h2>Opportunities matched to you.</h2></div><a href="{{ url_for('main.jobs') }}" class="text-link">Browse all →</a></div><div class="job-grid">{% for score, job in recommendations %}<a class="job-card" href="{{ url_for('main.job_detail', job_id=job.id) }}"><div class="job-top"><span class="category-tag">{{ job.category }}</span><span class="match-pill">{{ score }}% match</span></div><h3>{{ job.title }}</h3><p>{{ job.employer.business_name }} · {{ job.city or 'Cameroon' }}</p><div class="job-bottom"><span>{{ job.engagement_type }}</span><strong>{{ job.salary_min|money if job.salary_min else 'Negotiable' }}</strong></div></a>{else}<div class="empty-state"><h3>Complete your profile first.</h3><p>Add skills and portfolio links so MatchFlow can rank better opportunities for you.</p></div>{% endfor %}</div></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Talent dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-head talent-dashboard-head">
+  <div class="container">
+    <p class="kicker">TALENT DASHBOARD</p>
+    <div class="dashboard-title">
+      <div>
+        <h1>Welcome, {{ talent.full_name or current_user.email }}</h1>
+        <p>{{ talent.headline or 'Complete your profile to improve your matches.' }}</p>
+      </div>
+      <div class="dashboard-quick-actions">
+        <a class="button" href="{{ url_for('talent.profile') }}">Edit profile</a>
+        <a class="button button-outline" href="{{ url_for('main.jobs') }}">Browse opportunities</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section talent-dashboard-content">
+  <div class="container">
+    <div class="stats-grid talent-stats-grid" aria-label="Your account overview">
+      <article class="stat"><span>Trust score</span><strong>{{ talent.trust_score }}/100</strong></article>
+      <article class="stat"><span>Applications</span><strong>{{ applications|length }}</strong></article>
+      <article class="stat">
+        <span>Verification</span>
+        <strong><span class="status status-{{ talent.verification_status }}">{{ talent.verification_status|replace('_', ' ')|title }}</span></strong>
+      </article>
+      <article class="stat"><span>Availability</span><strong>{{ talent.availability }}</strong></article>
+    </div>
+
+    <nav class="talent-shortcuts" aria-label="Talent account shortcuts">
+      <a href="{{ url_for('talent.applications') }}">My applications <span aria-hidden="true">→</span></a>
+      <a href="{{ url_for('talent.saved') }}">Saved opportunities <span aria-hidden="true">→</span></a>
+      <a href="{{ url_for('assessment.index') }}">Skill assessments <span aria-hidden="true">→</span></a>
+    </nav>
+
+    <div class="section-heading dashboard-section-heading">
+      <div>
+        <p class="kicker">RECOMMENDED</p>
+        <h2>Opportunities matched to you</h2>
+      </div>
+      <a href="{{ url_for('main.jobs') }}" class="text-link">Browse all opportunities <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="job-grid">
+      {% for score, job in recommendations %}
+      <a class="job-card" href="{{ url_for('main.job_detail', job_id=job.id) }}">
+        <div class="job-top">
+          <span class="category-tag">{{ job.category }}</span>
+          <span class="match-pill">{{ score }}% match</span>
+        </div>
+        <h3>{{ job.title }}</h3>
+        <p>{{ job.employer.business_name }} · {{ job.city or 'Cameroon' }}</p>
+        <div class="job-bottom">
+          <span>{{ job.engagement_type }}</span>
+          <strong>{{ job.salary_min|money if job.salary_min else 'Negotiable' }}</strong>
+        </div>
+      </a>
+      {% else %}
+      <div class="empty-state dashboard-empty-state">
+        <h3>No matching opportunities yet.</h3>
+        <p>Add skills and portfolio links to improve your matches, or browse all open opportunities.</p>
+        <div class="dashboard-empty-actions">
+          <a class="button" href="{{ url_for('talent.profile') }}">Complete your profile</a>
+          <a class="button button-outline" href="{{ url_for('main.jobs') }}">Browse opportunities</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

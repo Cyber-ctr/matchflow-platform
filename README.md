@@ -41,12 +41,14 @@ This repository is a production-oriented foundation, but it is not a claim that 
 
 ## 1. Local setup — Windows
 
+Install Python 3.12, then run these commands from the repository directory in PowerShell:
+
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
-copy .env.example .env
+python -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 flask --app wsgi:app bootstrap-db
 flask --app wsgi:app seed-assessments
 flask --app wsgi:app seed-demo
@@ -87,14 +89,16 @@ Demo accounts created by `seed-demo`:
 
 Do not use demo credentials in a production environment.
 
-## 2. Local setup — Linux/Kali
+## 2. Local setup — Linux
+
+Install Python 3 and its `venv` support, then run these commands from the repository directory in a Bash-compatible shell:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install -r requirements.txt
-cp .env.example .env
+python -m pip install -r requirements.txt
+if [ ! -f .env ]; then cp .env.example .env; fi
 flask --app wsgi:app bootstrap-db
 flask --app wsgi:app seed-assessments
 flask --app wsgi:app seed-demo
@@ -109,7 +113,7 @@ After installing dependencies:
 flask --app wsgi:app create-admin
 ```
 
-Then use the email/password you supplied at `/auth/login`.
+With SMTP configured, this sends a verification link to the admin email. Set `MAIL_*` and `PUBLIC_BASE_URL` in `.env`; if delivery fails, the command reports it, and the admin can request another link at `/auth/verify` after logging in. Then use the email/password you supplied at `/auth/login`.
 
 ## 4. PostgreSQL
 

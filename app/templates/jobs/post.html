@@ -1,1 +1,139 @@
-{% extends 'base.html' %}{% block title %}{{ 'Edit opportunity' if edit else 'Post an opportunity' }}{% endblock %}{% block content %}<section class="page-hero"><div class="container"><p class="kicker">EMPLOYER</p><h1>{{ 'Edit opportunity' if edit else 'Post an opportunity' }}</h1><p>Give junior talent enough context to understand the work and succeed.</p></div></section><section class="section"><div class="container form-shell"><form method="post" class="form-stack card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="two-col"><label>Opportunity title<input name="title" required value="{{ job.title if job else '' }}" placeholder="Junior Frontend Developer"></label><label>Category<select name="category" required><option value="Frontend Development" {% if job and job.category == 'Frontend Development' %}selected{% endif %}>Frontend Development</option><option value="Graphic Design" {% if job and job.category == 'Graphic Design' %}selected{% endif %}>Graphic Design</option><option value="Bookkeeping" {% if job and job.category == 'Bookkeeping' %}selected{% endif %}>Bookkeeping</option></select></label></div><label>Description<textarea name="description" rows="8" required placeholder="Describe responsibilities, expectations and what success looks like.">{{ job.description if job else '' }}</textarea></label><div class="two-col"><label>Engagement type<select name="engagement_type"><option {% if not job or job.engagement_type == "Apprenticeship" %}selected{% endif %}>Apprenticeship</option><option {% if job and job.engagement_type == "Freelance" %}selected{% endif %}>Freelance</option><option {% if job and job.engagement_type == "Part-time" %}selected{% endif %}>Part-time</option><option {% if job and job.engagement_type == "Full-time" %}selected{% endif %}>Full-time</option></select></label><label>Work type<select name="work_type"><option {% if not job or job.work_type == "Hybrid" %}selected{% endif %}>Hybrid</option><option {% if job and job.work_type == "Remote" %}selected{% endif %}>Remote</option><option {% if job and job.work_type == "On-site" %}selected{% endif %}>On-site</option></select></label></div><div class="two-col"><label>City<input name="city" value="{{ job.city if job else '' }}" placeholder="Douala"></label><label>Duration (weeks)<input type="number" min="1" name="duration_weeks" value="{{ job.duration_weeks if job and job.duration_weeks else '' }}"></label></div><div class="two-col"><label>Minimum pay (FCFA)<input type="number" min="0" name="salary_min" value="{{ job.salary_min if job and job.salary_min else '' }}"></label><label>Maximum pay (FCFA)<input type="number" min="0" name="salary_max" value="{{ job.salary_max if job and job.salary_max else '' }}"></label></div><label class="checkbox"><input type="checkbox" name="remote_allowed" value="1" {% if job and job.remote_allowed %}checked{% endif %}> Remote candidates considered</label><fieldset><legend>Required skills</legend><div class="skill-checks">{% for skill in skills %}<label class="checkbox"><input type="checkbox" name="skills" value="{{ skill.id }}" {% if job and skill in job.skills %}checked{% endif %}> {{ skill.name }}</label>{% endfor %}</div></fieldset><button class="button">{{ 'Save changes' if edit else 'Publish opportunity' }}</button></form></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit opportunity' if edit else 'Post an opportunity' }}{% endblock %}
+{% block content %}
+{% set selected_category = request.form.get('category', job.category if job else 'Frontend Development') %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker">EMPLOYER</p>
+    <h1>{{ 'Edit opportunity' if edit else 'Post an opportunity' }}</h1>
+    <p>Give candidates a clear picture of the role, how it works, and the skills involved.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container form-shell">
+    <form method="post" class="form-stack card job-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p class="required-note"><span aria-hidden="true">*</span> Required fields</p>
+
+      <section class="job-form-section" aria-labelledby="job-overview-heading">
+        <div class="job-form-section-heading">
+          <span class="job-form-step" aria-hidden="true">1</span>
+          <div>
+            <h2 id="job-overview-heading">Opportunity overview</h2>
+            <p>Start with the role and what the person will do.</p>
+          </div>
+        </div>
+        <div class="two-col">
+          <label>Opportunity title <span class="required-mark" aria-hidden="true">*</span>
+            <input name="title" required value="{{ job.title if job else '' }}" placeholder="Junior Frontend Developer">
+          </label>
+          <label>Category <span class="required-mark" aria-hidden="true">*</span>
+            <select name="category" required data-job-category>
+              <option value="Frontend Development" {% if selected_category == 'Frontend Development' %}selected{% endif %}>Frontend Development</option>
+              <option value="Graphic Design" {% if selected_category == 'Graphic Design' %}selected{% endif %}>Graphic Design</option>
+              <option value="Bookkeeping" {% if selected_category == 'Bookkeeping' %}selected{% endif %}>Bookkeeping</option>
+            </select>
+          </label>
+        </div>
+        <label>Description <span class="required-mark" aria-hidden="true">*</span>
+          <textarea name="description" rows="6" required placeholder="Describe responsibilities, expectations and what success looks like.">{{ job.description if job else '' }}</textarea>
+          <small>Include the main responsibilities and what a successful first few months would look like.</small>
+        </label>
+      </section>
+
+      <section class="job-form-section" aria-labelledby="job-arrangement-heading">
+        <div class="job-form-section-heading">
+          <span class="job-form-step" aria-hidden="true">2</span>
+          <div>
+            <h2 id="job-arrangement-heading">Work arrangement</h2>
+            <p>Set expectations for the schedule and location.</p>
+          </div>
+        </div>
+        <div class="two-col">
+          <label>Engagement type
+            <select name="engagement_type">
+              <option {% if not job or job.engagement_type == "Apprenticeship" %}selected{% endif %}>Apprenticeship</option>
+              <option {% if job and job.engagement_type == "Freelance" %}selected{% endif %}>Freelance</option>
+              <option {% if job and job.engagement_type == "Part-time" %}selected{% endif %}>Part-time</option>
+              <option {% if job and job.engagement_type == "Full-time" %}selected{% endif %}>Full-time</option>
+            </select>
+          </label>
+          <label>Work type
+            <select name="work_type">
+              <option {% if not job or job.work_type == "Hybrid" %}selected{% endif %}>Hybrid</option>
+              <option {% if job and job.work_type == "Remote" %}selected{% endif %}>Remote</option>
+              <option {% if job and job.work_type == "On-site" %}selected{% endif %}>On-site</option>
+            </select>
+          </label>
+        </div>
+        <div class="two-col">
+          <label>City <span class="optional-mark">Optional</span>
+            <input name="city" value="{{ job.city if job else '' }}" placeholder="Douala">
+          </label>
+          <label>Duration in weeks <span class="optional-mark">Optional</span>
+            <input type="number" min="1" name="duration_weeks" value="{{ job.duration_weeks if job and job.duration_weeks else '' }}" placeholder="12">
+          </label>
+        </div>
+        <label class="checkbox job-remote-option">
+          <input type="checkbox" name="remote_allowed" value="1" {% if job and job.remote_allowed %}checked{% endif %}>
+          Remote candidates may apply
+        </label>
+      </section>
+
+      <section class="job-form-section" aria-labelledby="job-pay-heading">
+        <div class="job-form-section-heading">
+          <span class="job-form-step" aria-hidden="true">3</span>
+          <div>
+            <h2 id="job-pay-heading">Compensation</h2>
+            <p>Share a range if it is available; candidates see the amounts in FCFA.</p>
+          </div>
+        </div>
+        <div class="two-col">
+          <label>Minimum pay (FCFA) <span class="optional-mark">Optional</span>
+            <input type="number" min="0" name="salary_min" value="{{ job.salary_min if job and job.salary_min else '' }}" placeholder="75000">
+          </label>
+          <label>Maximum pay (FCFA) <span class="optional-mark">Optional</span>
+            <input type="number" min="0" name="salary_max" value="{{ job.salary_max if job and job.salary_max else '' }}" placeholder="100000">
+          </label>
+        </div>
+      </section>
+
+      <section class="job-form-section" aria-labelledby="job-skills-heading">
+        <div class="job-form-section-heading">
+          <span class="job-form-step" aria-hidden="true">4</span>
+          <div>
+            <h2 id="job-skills-heading">Skills for matching</h2>
+            <p>Select the skills most relevant to this opportunity.</p>
+          </div>
+        </div>
+        <fieldset class="skill-matching" aria-describedby="skill-matching-help">
+          <legend>Choose relevant skills</legend>
+          <p class="muted skill-matching-help" id="skill-matching-help">
+            These skills help calculate candidate match scores; they do not prevent anyone from applying.
+          </p>
+          <div class="skill-category-list" data-skill-category-list>
+            {% for group in skills|groupby('category') %}
+            <details class="skill-category" data-skill-category="{{ group.grouper }}" {% if group.grouper == selected_category %}open{% else %}hidden{% endif %}>
+              <summary>{{ group.grouper }} skills</summary>
+              <div class="skill-checks">
+                {% for skill in group.list %}
+                <label class="checkbox">
+                  <input type="checkbox" name="skills" value="{{ skill.id }}" {% if (job and skill in job.skills) or (skill.id|string in request.form.getlist('skills')) %}checked{% endif %} {% if group.grouper != selected_category %}disabled{% endif %}>
+                  {{ skill.name }}
+                </label>
+                {% endfor %}
+              </div>
+            </details>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </section>
+
+      <div class="job-form-submit">
+        <p>You can update this opportunity after publishing.</p>
+        <button class="button">{{ 'Save changes' if edit else 'Publish opportunity' }}</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

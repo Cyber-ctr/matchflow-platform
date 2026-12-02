@@ -27,7 +27,11 @@
       <a href="{{ url_for('main.jobs') }}" {% if request.endpoint in ['main.jobs', 'main.job_detail'] %}aria-current="page"{% endif %}>Find opportunities</a>
       <a href="{{ url_for('main.about') }}" {% if request.endpoint == 'main.about' %}aria-current="page"{% endif %}>How it works</a>
       {% if current_user.is_authenticated %}
-        <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ['dashboard', 'talent.dashboard', 'employer.dashboard', 'admin.dashboard'] %}aria-current="page"{% endif %}>Dashboard</a>
+        {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>Admin dashboard</a>
+        {% else %}
+          <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ['dashboard', 'talent.dashboard', 'employer.dashboard'] %}aria-current="page"{% endif %}>Dashboard</a>
+        {% endif %}
         {% if current_user.role == 'talent' %}
           <a href="{{ url_for('talent.applications') }}" {% if request.endpoint == 'talent.applications' %}aria-current="page"{% endif %}>Applications</a>
           <a href="{{ url_for('assessment.index') }}" {% if request.endpoint in ['assessment.index', 'assessment.take'] %}aria-current="page"{% endif %}>Assessments</a>
@@ -35,7 +39,6 @@
         {% if current_user.role == 'employer' %}
           <a href="{{ url_for('employer_extra.talent_search') }}" {% if request.endpoint in ['employer_extra.talent_search', 'employer_extra.talent_detail'] %}aria-current="page"{% endif %}>Find talent</a>
         {% endif %}
-        {% if current_user.role == 'admin' %}<a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
         <a href="{{ url_for('messaging.index') }}" {% if request.endpoint in ['messaging.index', 'messaging.thread'] %}aria-current="page"{% endif %}>Messages</a>
         {% if current_user.role == 'talent' %}
           <a href="{{ url_for('talent.notifications') }}" {% if request.endpoint == 'talent.notifications' %}aria-current="page"{% endif %}>Notifications{% if unread_notifications %}<span class="badge" aria-label="{{ unread_notifications }} unread notifications">{{ unread_notifications }}</span>{% endif %}</a>

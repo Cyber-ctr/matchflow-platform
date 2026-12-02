@@ -1,1 +1,38 @@
-{% extends 'base.html' %}{% block title %}{{ assessment.name }}{% endblock %}{% block content %}<section class="page-hero"><div class="container"><p class="kicker">ASSESSMENT · {{ assessment.category }}</p><h1>{{ assessment.name }}</h1><p>{{ assessment.questions|length }} questions. Choose the best answer for each.</p></div></section><section class="section"><div class="container form-shell"><form method="post" class="form-stack card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% for q in assessment.questions %}<fieldset class="question"><legend>{{ loop.index }}. {{ q.prompt }}</legend>{% set choices = q.choices|safe|trim|replace("'", '"') %}{% for choice in q.choices|fromjson %}<label class="radio-option"><input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}" required> {{ choice }}</label>{% endfor %}</fieldset>{% endfor %}<button class="button">Submit assessment</button></form></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{ assessment.name }}{% endblock %}
+{% block content %}
+<section class="page-hero assessment-hero">
+  <div class="container">
+    <p class="kicker">SKILL ASSESSMENT · {{ assessment.category }}</p>
+    <h1>{{ assessment.name }}</h1>
+    <p>Choose one answer for each question. You can review your answers before submitting.</p>
+    <div class="assessment-summary" aria-label="Assessment details">
+      <span><strong>{{ assessment.questions|length }}</strong> questions</span>
+      <span><strong>{{ assessment.duration_minutes }}</strong> minutes</span>
+      <span><strong>{{ assessment.pass_score }}%</strong> pass score</span>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container form-shell assessment-shell">
+    <form method="post" class="form-stack card assessment-form" aria-label="{{ assessment.name }} questions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for q in assessment.questions %}
+      <fieldset class="question assessment-question">
+        <legend><span class="assessment-question-number">Question {{ loop.index }}</span>{{ q.prompt }}</legend>
+        <div class="assessment-options">
+          {% for choice in q.choices|fromjson %}
+          <label class="radio-option">
+            <input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}" required>
+            <span>{{ choice }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <p class="assessment-submit-note">Make sure each question has an answer before submitting.</p>
+      <button class="button" type="submit">Submit assessment</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

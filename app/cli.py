@@ -102,7 +102,15 @@ def register_commands(app):
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
-        click.echo('Administrator created.')
+        from app.auth.verify_routes import send_verification_email
+        if send_verification_email(user):
+            click.echo('Administrator created; verification email sent.')
+        else:
+            click.echo(
+                'Administrator created, but verification email could not be sent. '
+                'Check SMTP settings; the account can request a resend at /auth/verify.',
+                err=True,
+            )
 
     @app.cli.command('seed-demo')
     @click.option('--force', is_flag=True, help='Replace demo data if it exists.')

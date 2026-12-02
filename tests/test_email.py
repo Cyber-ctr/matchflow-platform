@@ -109,3 +109,37 @@ def test_send_test_email_command_reports_success(app, monkeypatch):
 
     assert result.exit_code == 0
     assert 'SMTP test email sent.' in result.output
+
+
+@pytest.mark.parametrize('delivery_succeeds', [True, False])
+def test_create_admin_attempts_verification_email(app, monkeypatch, delivery_succeeds):
+    sent_to = []
+
+    def send_verification(user):
+        sent_to.append(user.email)
+        return delivery_succeeds
+
+    monkeypatch.setattr(
+        'app.auth.verify_routes.send_verification_email',
+        send_verification,
+    )
+    result = app.test_cli_runner().invoke(
+        args=[
+            'create-admin',
+            '--email', 'admin@example.com',
+            '--password', 'StrongPass123',
+        ],
+        input='StrongPass123\n',
+    )
+
+    assert result.exit_code == 0
+    assert sent_to == ['admin@example.com']
+    if delivery_succeeds:
+        assert 'verification email sent' in result.output
+    else:
+        assert 'verification email could not be sent' in result.output
+    with app.app_context():
+        from app.models import User
+
+        admin = User.query.filter_by(email='admin@example.com').one()
+        assert admin.is_email_verified is False

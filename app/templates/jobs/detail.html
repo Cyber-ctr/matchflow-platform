@@ -3,45 +3,61 @@
 {% block content %}
 <section class="section">
   <div class="container detail-grid">
-    <article class="detail-main">
+    <article class="detail-main job-detail-main">
       <div class="job-top"><span class="category-tag">{{ job.category }}</span><span>{{ job.engagement_type }}</span></div>
       <h1>{{ job.title }}</h1>
       <p class="detail-company">{{ job.employer.business_name }}{% if job.employer.verified %} <span class="verified">✓ Verified employer</span>{% endif %}</p>
-      <div class="job-meta"><span>📍 {{ job.city or 'Cameroon' }}</span><span>◷ {{ job.work_type }}</span><span>⌛ {{ job.duration_weeks or 'Flexible' }} weeks</span></div>
+      <dl class="job-meta job-detail-meta">
+        <div><dt>Location</dt><dd>{{ job.city or 'Cameroon' }}</dd></div>
+        <div><dt>Work type</dt><dd>{{ job.work_type }}</dd></div>
+        <div><dt>Duration</dt><dd>{{ job.duration_weeks or 'Flexible' }} weeks</dd></div>
+        <div><dt>Compensation</dt><dd>{{ job.salary_min|money if job.salary_min else 'Negotiable' }}</dd></div>
+      </dl>
       <div class="prose">
         <h2>About the opportunity</h2><p>{{ job.description }}</p>
-        <h2>Skills</h2><div class="tag-list">{% for skill in job.skills %}<span class="skill-tag">{{ skill.name }}</span>{% else %}<span class="muted">Skills not specified.</span>{% endfor %}</div>
+        <section class="job-detail-skills" aria-labelledby="job-skills-heading">
+          <h2 id="job-skills-heading">Skills for matching</h2>
+          <p class="muted">These skills help calculate match scores. They are not requirements for applying.</p>
+          <div class="tag-list">{% for skill in job.skills %}<span class="skill-tag">{{ skill.name }}</span>{% else %}<span class="muted">No matching skills have been selected.</span>{% endfor %}</div>
+        </section>
       </div>
     </article>
-    <aside class="side-card">
-      <h3>Ready to apply?</h3>
+    <aside class="side-card job-action-card">
+      <p class="kicker">NEXT STEP</p>
+      <h2>Ready to apply?</h2>
       {% if current_user.is_authenticated and current_user.role == 'talent' %}
       <div class="match-box"><strong>{{ match_score }}%</strong><span>Match score</span></div>
       {% if applied %}<div class="alert-inline success">You already applied to this opportunity.</div>
       {% else %}
       <form method="post" action="{{ url_for('talent.apply', job_id=job.id) }}" class="form-stack">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Cover letter<textarea name="cover_letter" rows="7" placeholder="Tell the employer why you're a strong fit..."></textarea></label>
-        <button class="button full">Apply now</button>
+        <label for="application-cover-letter">Cover letter <span class="muted">(optional)</span></label>
+        <textarea id="application-cover-letter" name="cover_letter" rows="6" aria-describedby="cover-letter-help" placeholder="Tell the employer why this opportunity interests you and how your skills fit."></textarea>
+        <small id="cover-letter-help">A short, specific note can help employers understand your application.</small>
+        <button class="button full" type="submit">Apply now</button>
       </form>
       {% endif %}
       <form method="post" action="{{ url_for('talent.save_job', job_id=job.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="button button-outline full">{{ 'Remove saved' if saved else 'Save opportunity' }}</button>
+        <button class="button button-outline full" type="submit">{{ 'Remove saved opportunity' if saved else 'Save opportunity' }}</button>
       </form>
       {% elif not current_user.is_authenticated %}
-      <p>Log in as talent to apply and receive a match score.</p><a class="button full" href="{{ url_for('auth.login', next=url_for('main.job_detail', job_id=job.id)) }}">Log in to apply</a>
-      {% else %}<p>Employer accounts can browse this opportunity but cannot apply as talent.</p>{% endif %}
+      <p>Log in as talent to apply and see your match score for this opportunity.</p>
+      <a class="button full" href="{{ url_for('auth.login', next=url_for('main.job_detail', job_id=job.id)) }}">Log in to apply</a>
+      {% else %}
+      <p>Employer accounts can browse this opportunity but cannot apply as talent.</p>
+      {% endif %}
       {% if current_user.is_authenticated and current_user.id != job.employer.user_id %}
-      <form method="post" action="{{ url_for('moderation.report_job', job_id=job.id) }}" class="form-stack" style="margin-top:16px">
+      <form method="post" action="{{ url_for('moderation.report_job', job_id=job.id) }}" class="form-stack job-report-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Report this opportunity
+        <h3>Report this opportunity</h3>
+        <label>Reason
           <select name="reason" required>
             <option value="">Choose a reason</option><option value="fraud">Fraud</option><option value="impersonation">Impersonation</option><option value="harassment">Harassment</option><option value="inappropriate_content">Inappropriate content</option><option value="spam">Spam</option><option value="other">Other</option>
           </select>
         </label>
-        <label>Details<textarea name="details" maxlength="1000" rows="3"></textarea></label>
-        <button class="button button-outline full">Send report</button>
+        <label>Details <span class="muted">(optional)</span><textarea name="details" maxlength="1000" rows="3" placeholder="Add context that will help the team review your report."></textarea></label>
+        <button class="button button-outline full" type="submit">Submit report</button>
       </form>
       {% endif %}
     </aside>

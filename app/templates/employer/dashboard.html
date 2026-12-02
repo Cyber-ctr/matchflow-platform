@@ -1,1 +1,80 @@
-{% extends 'base.html' %}{% block title %}Employer dashboard{% endblock %}{% block content %}<section class="dashboard-head"><div class="container"><p class="kicker">EMPLOYER DASHBOARD</p><div class="dashboard-title"><div><h1>{{ employer.business_name or 'Your business' }}</h1><p>Find, assess and develop junior talent.</p></div><a class="button" href="{{ url_for('employer.new_job') }}">Post opportunity</a></div></div></section><section class="section"><div class="container"><div class="stats-grid"><div class="stat"><span>Active opportunities</span><strong>{{ active_jobs }}</strong></div><div class="stat"><span>Total applicants</span><strong>{{ app_count }}</strong></div><div class="stat"><span>Employer verification</span><strong>{{ employer.verification_status|replace('_', ' ')|title }}</strong></div><div class="stat"><span>Location</span><strong>{{ employer.city or '—' }}</strong></div></div><div class="section-heading"><div><p class="kicker">YOUR OPPORTUNITIES</p><h2>Manage your hiring pipeline.</h2></div><div><a href="{{ url_for('employer_extra.talent_search') }}" class="text-link">Find talent →</a> · <a href="{{ url_for('billing.billing') }}" class="text-link">Billing →</a></div></div><div class="table-card"><table><thead><tr><th>Opportunity</th><th>Status</th><th>Applicants</th><th>Actions</th></tr></thead><tbody>{% for job in jobs %}<tr><td><strong>{{ job.title }}</strong><small>{{ job.category }} · {{ job.created_at|dt }}</small></td><td><span class="status status-{{ job.status }}">{{ job.status }}</span></td><td>{{ job.applications|length }}</td><td class="actions"><a href="{{ url_for('employer.applicants', job_id=job.id) }}">Applicants</a><a href="{{ url_for('employer_extra.edit_job', job_id=job.id) }}">Edit</a>{% if job.status == 'published' %}<form method="post" action="{{ url_for('employer.close_job', job_id=job.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Close</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="4">You have not posted an opportunity yet.</td></tr>{% endfor %}</tbody></table></div></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Employer dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-head employer-dashboard-head">
+  <div class="container">
+    <p class="kicker">EMPLOYER DASHBOARD</p>
+    <div class="dashboard-title">
+      <div>
+        <h1>{{ employer.business_name or 'Your business' }}</h1>
+        <p>Find, assess, and develop junior talent.</p>
+      </div>
+      <div class="dashboard-quick-actions">
+        <a class="button" href="{{ url_for('employer.new_job') }}">Post opportunity</a>
+        <a class="button button-outline" href="{{ url_for('employer_extra.talent_search') }}">Find talent</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section employer-dashboard-content">
+  <div class="container">
+    <div class="stats-grid employer-stats-grid" aria-label="Business overview">
+      <article class="stat"><span>Active opportunities</span><strong>{{ active_jobs }}</strong></article>
+      <article class="stat"><span>Total applicants</span><strong>{{ app_count }}</strong></article>
+      <article class="stat">
+        <span>Employer verification</span>
+        <strong><span class="status status-{{ employer.verification_status }}">{{ employer.verification_status|replace('_', ' ')|title }}</span></strong>
+      </article>
+      <article class="stat"><span>Location</span><strong>{{ employer.city or 'Not set' }}</strong></article>
+    </div>
+
+    <div class="section-heading dashboard-section-heading">
+      <div>
+        <p class="kicker">YOUR OPPORTUNITIES</p>
+        <h2>Hiring pipeline</h2>
+      </div>
+      <div class="dashboard-inline-links">
+        <a class="text-link" href="{{ url_for('billing.billing') }}">Billing</a>
+        <a class="text-link" href="{{ url_for('employer.profile') }}">Business profile</a>
+      </div>
+    </div>
+
+    {% if jobs %}
+    <div class="table-card dashboard-table-card" role="region" aria-label="Your opportunities table" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">Opportunity</th><th scope="col">Status</th><th scope="col">Applicants</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td><strong>{{ job.title }}</strong><small>{{ job.category }} · {{ job.created_at|dt }}</small></td>
+            <td><span class="status status-{{ job.status }}">{{ job.status|replace('_', ' ')|title }}</span></td>
+            <td>{{ job.applications|length }}</td>
+            <td>
+              <div class="actions dashboard-row-actions">
+                <a href="{{ url_for('employer.applicants', job_id=job.id) }}">Applicants</a>
+                <a href="{{ url_for('employer_extra.edit_job', job_id=job.id) }}">Edit</a>
+                {% if job.status == 'published' %}
+                <form method="post" action="{{ url_for('employer.close_job', job_id=job.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" aria-label="Close {{ job.title }}">Close</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state dashboard-empty-state">
+      <h3>Your hiring pipeline starts with a clear opportunity.</h3>
+      <p>Post a role or apprenticeship and manage applications from this dashboard.</p>
+      <a class="button" href="{{ url_for('employer.new_job') }}">Post your first opportunity</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

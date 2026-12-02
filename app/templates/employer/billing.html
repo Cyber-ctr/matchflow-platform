@@ -3,51 +3,72 @@
 {% block content %}
 <section class="page-hero">
   <div class="container">
-    <p class="kicker">EMPLOYER</p>
-    <h1>Plans built for growing teams.</h1>
-    <p>PayUnit is MatchFlow’s preferred payment provider. Checkout is not connected yet, so creating a reference below does not charge you.</p>
+    <p class="kicker">EMPLOYER BILLING</p>
+    <h1>Plans and payment references</h1>
+    <p>PayUnit is MatchFlow’s preferred provider, but checkout is not connected yet. Creating a reference below does not charge you.</p>
   </div>
 </section>
-<section class="section">
+<section class="section billing-section">
   <div class="container">
-    <div class="alert-inline" role="status">
-      <strong>PayUnit setup in progress.</strong> Employer checkout and talent disbursements remain inactive until the official API details and merchant configuration are verified. Talent allowance transfers are manual for now.
+    <div class="alert-inline billing-notice" role="status">
+      <strong>Payments are not active yet.</strong>
+      <span>Employer checkout and talent disbursements remain inactive until the official API details and merchant configuration are verified. Talent allowance transfers are manual for now.</span>
     </div>
-    <div class="job-grid">
+
+    <div class="section-heading billing-heading">
+      <div>
+        <p class="kicker">AVAILABLE PLANS</p>
+        <h2>Available employer plans</h2>
+      </div>
+      <p>Select a plan to create a pending reference. No payment is collected in the current setup.</p>
+    </div>
+    <div class="billing-plan-grid">
       {% for key, plan in plans.items() %}
-      <article class="job-card static-card">
+      <article class="billing-plan-card">
         <span class="category-tag">{{ plan.name }}</span>
-        <h3>{{ plan.price|money }} / month</h3>
+        <h3>{{ plan.price|money }} <span>/ month</span></h3>
         <p>{{ plan.description }}</p>
         <form method="post" action="{{ url_for('billing.checkout') }}" class="form-stack">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="plan" value="{{ key }}">
-          <select name="provider" aria-label="Payment provider">
+          <label for="provider-{{ key }}">Reference method</label>
+          <select id="provider-{{ key }}" name="provider">
             <option value="manual">Pending reference only — no charge</option>
             <option value="payunit" disabled>PayUnit — setup in progress</option>
           </select>
-          <button class="button button-small">Create pending reference</button>
+          <button class="button button-small" type="submit">Create pending reference</button>
         </form>
       </article>
+      {% else %}
+      <div class="empty-state">
+        <h3>No plans are available.</h3>
+        <p>Check back later or contact MatchFlow for help with billing.</p>
+      </div>
       {% endfor %}
     </div>
-    <div class="section-heading" style="margin-top:45px">
-      <div><p class="kicker">PAYMENT HISTORY</p><h2>Recent transactions</h2></div>
+
+    <div class="section-heading billing-history-heading">
+      <div>
+        <p class="kicker">PAYMENT HISTORY</p>
+        <h2>Recent transactions</h2>
+      </div>
     </div>
-    <div class="table-card">
+    <div class="table-card dashboard-table-card" role="region" aria-label="Payment history table" tabindex="0">
       <table>
-        <thead><tr><th>Reference</th><th>Purpose</th><th>Provider</th><th>Amount</th><th>Status</th></tr></thead>
+        <thead>
+          <tr><th scope="col">Reference</th><th scope="col">Purpose</th><th scope="col">Provider</th><th scope="col">Amount</th><th scope="col">Status</th></tr>
+        </thead>
         <tbody>
           {% for payment in payments %}
           <tr>
             <td>{{ payment.reference }}</td>
-            <td>{{ payment.purpose }}</td>
-            <td>{{ payment.provider }}</td>
+            <td>{{ payment.purpose|replace('_', ' ')|title }}</td>
+            <td>{{ payment.provider|replace('_', ' ')|title }}</td>
             <td>{{ payment.amount|money }}</td>
-            <td>{{ payment.status }}</td>
+            <td><span class="status status-{{ payment.status }}">{{ payment.status|replace('_', ' ')|title }}</span></td>
           </tr>
           {% else %}
-          <tr><td colspan="5">No transactions yet.</td></tr>
+          <tr><td class="admin-empty-row" colspan="5">No transactions yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>

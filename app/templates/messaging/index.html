@@ -1,1 +1,39 @@
-{% extends 'base.html' %}{% block title %}Messages{% endblock %}{% block content %}<section class="page-hero"><div class="container"><p class="kicker">MESSAGING</p><h1>Your conversations</h1></div></section><section class="section"><div class="container"><div class="contact-list">{% for contact in contacts %}<a class="contact-item" href="{{ url_for('messaging.thread', user_id=contact.id) }}"><div class="avatar avatar-blue">{{ contact.display_name[:2]|upper }}</div><div><strong>{{ contact.display_name }}</strong><span>{{ contact.role|title }}</span></div><span>→</span></a>{else}<div class="empty-state"><h3>No conversations yet.</h3><p>Message a talent or employer from a MatchFlow profile.</p></div>{% endfor %}</div></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<section class="page-hero messaging-hero">
+  <div class="container">
+    <p class="kicker">MESSAGING</p>
+    <h1>Your conversations</h1>
+    <p>Keep conversations about opportunities and hiring in one place.</p>
+  </div>
+</section>
+<section class="section messaging-inbox-section">
+  <div class="container messaging-inbox">
+    {% if contacts %}
+    <div class="conversation-list" aria-label="Your conversations">
+      {% for contact in contacts %}
+      <a class="conversation-card" href="{{ url_for('messaging.thread', user_id=contact.id) }}">
+        <span class="conversation-avatar" aria-hidden="true">{{ contact.display_name[:2]|upper }}</span>
+        <span class="conversation-details">
+          <strong>{{ contact.display_name }}</strong>
+          <span class="conversation-role">{{ contact.role|title }}</span>
+          <span class="conversation-hint">Open conversation</span>
+        </span>
+        <span class="conversation-arrow" aria-hidden="true">→</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="conversation-empty">
+      <span class="conversation-empty-icon" aria-hidden="true">✉</span>
+      <h2>No conversations yet.</h2>
+      <p>Start a conversation from a talent or employer profile.</p>
+      <a class="button" href="{{ url_for('employer_extra.talent_search') if current_user.role == 'employer' else url_for('main.jobs') }}">
+        {{ 'Find talent' if current_user.role == 'employer' else 'Browse opportunities' }}
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,1 +1,84 @@
-{% extends 'base.html' %}{% block title %}Business profile{% endblock %}{% block content %}<section class="page-hero"><div class="container"><p class="kicker">EMPLOYER</p><h1>Business profile</h1><p>A clear business profile builds trust with talent.</p></div></section><section class="section"><div class="container form-shell"><div class="card"><h2>Business verification</h2><p class="muted">Status: {{ employer.verification_status|replace('_', ' ')|title }}. Do not submit identity numbers or upload identity documents here.</p>{% if employer.verification_review_notes %}<p>{{ employer.verification_review_notes }}</p>{% endif %}{% if employer.verification_status != 'pending' and employer.verification_status != 'verified' %}<form method="post" action="{{ url_for('employer.request_verification') }}" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Context for the reviewer (optional)<textarea name="verification_note" maxlength="1000" rows="3" placeholder="Share non-sensitive context relevant to reviewing your business profile."></textarea></label><button class="button button-outline">Request business verification</button></form>{% endif %}</div><form method="post" class="form-stack card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="two-col"><label>Business name<input name="business_name" required value="{{ employer.business_name }}"></label><label>Industry<input name="industry" value="{{ employer.industry or '' }}"></label></div><label>Description<textarea name="description" rows="6">{{ employer.description or '' }}</textarea></label><div class="two-col"><label>City<input name="city" value="{{ employer.city or '' }}"></label><label>Phone<input name="phone" value="{{ employer.phone or '' }}"></label></div><div class="two-col"><label>Website<input type="url" name="website" value="{{ employer.website or '' }}"></label><label>Registration number<input name="registration_number" value="{{ employer.registration_number or '' }}"></label></div><button class="button">Save business profile</button></form></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Business profile{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker">EMPLOYER</p>
+    <h1>Business profile</h1>
+    <p>A complete, current profile helps talent understand your team and builds trust.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container form-shell profile-settings">
+    <section class="card profile-status-card" aria-labelledby="business-verification-heading">
+      <div class="profile-card-heading">
+        <div>
+          <p class="kicker">TRUST & SAFETY</p>
+          <h2 id="business-verification-heading">Business verification</h2>
+        </div>
+        <span class="status status-{{ employer.verification_status }}">{{ employer.verification_status|replace('_', ' ')|title }}</span>
+      </div>
+      <p class="muted">Do not submit identity numbers or upload identity documents here.</p>
+      {% if employer.verification_review_notes %}
+      <div class="profile-review-note">
+        <strong>Review note</strong>
+        <p>{{ employer.verification_review_notes }}</p>
+      </div>
+      {% endif %}
+      {% if employer.verification_status != 'pending' and employer.verification_status != 'verified' %}
+      <form method="post" action="{{ url_for('employer.request_verification') }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="business-verification-note">Context for the reviewer <span class="muted">(optional)</span></label>
+        <textarea id="business-verification-note" name="verification_note" maxlength="1000" rows="3" aria-describedby="business-verification-help" placeholder="Share non-sensitive context relevant to reviewing your business profile."></textarea>
+        <small id="business-verification-help">Avoid sharing confidential information or identity document details.</small>
+        <button class="button button-outline" type="submit">Request business verification</button>
+      </form>
+      {% elif employer.verification_status == 'pending' %}
+      <p class="profile-status-hint">Your request is waiting for review. You can continue updating your business profile below.</p>
+      {% endif %}
+    </section>
+
+    <form method="post" class="form-stack card profile-editor">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="profile-card-heading">
+        <div>
+          <p class="kicker">YOUR ORGANIZATION</p>
+          <h2>Business details</h2>
+        </div>
+      </div>
+      <p class="muted profile-form-intro">Keep these details accurate so candidates know who they may be working with.</p>
+      <div class="two-col">
+        <label for="business-name">Business name
+          <input id="business-name" name="business_name" required value="{{ employer.business_name }}" autocomplete="organization">
+        </label>
+        <label for="business-industry">Industry <span class="muted">(optional)</span>
+          <input id="business-industry" name="industry" value="{{ employer.industry or '' }}" autocomplete="organization-title">
+        </label>
+      </div>
+      <label for="business-description">Description <span class="muted">(optional)</span>
+        <textarea id="business-description" name="description" rows="5" placeholder="What does your business do, and what should talent know about your team?">{{ employer.description or '' }}</textarea>
+      </label>
+      <div class="two-col">
+        <label for="business-city">City <span class="muted">(optional)</span>
+          <input id="business-city" name="city" value="{{ employer.city or '' }}" autocomplete="address-level2">
+        </label>
+        <label for="business-phone">Phone <span class="muted">(optional)</span>
+          <input id="business-phone" name="phone" type="tel" value="{{ employer.phone or '' }}" autocomplete="tel">
+        </label>
+      </div>
+      <div class="two-col">
+        <label for="business-website">Website <span class="muted">(optional)</span>
+          <input id="business-website" type="url" name="website" value="{{ employer.website or '' }}" placeholder="https://example.com" autocomplete="url">
+        </label>
+        <label for="business-registration">Registration number <span class="muted">(optional)</span>
+          <input id="business-registration" name="registration_number" value="{{ employer.registration_number or '' }}">
+        </label>
+      </div>
+      <div class="profile-form-actions">
+        <p>Changes are saved to your business profile.</p>
+        <button class="button" type="submit">Save business profile</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

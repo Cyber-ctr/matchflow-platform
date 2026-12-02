@@ -1,145 +1,243 @@
 {% extends 'base.html' %}
 {% block title %}Admin dashboard{% endblock %}
 {% block content %}
-<section class="dashboard-head">
-  <div class="container">
-    <p class="kicker">ADMIN</p>
-    <div class="dashboard-title">
-      <div><h1>MatchFlow operations</h1><p>Monitor users, trust and marketplace activity.</p></div>
+<div class="admin-dashboard">
+  <section class="dashboard-head admin-dashboard-head">
+    <div class="container">
+      <p class="kicker">ADMINISTRATION</p>
+      <div class="dashboard-title">
+        <div>
+          <h1>MatchFlow operations</h1>
+          <p>Review marketplace activity, account access, and trust decisions.</p>
+        </div>
+      </div>
+      <nav class="admin-quick-nav" aria-label="Admin dashboard sections">
+        <a href="#accounts">Accounts</a>
+        <a href="#verifications">Verifications</a>
+        <a href="#opportunities">Opportunities</a>
+        <a href="#reports">User reports</a>
+      </nav>
     </div>
-  </div>
-</section>
-<section class="section">
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat"><span>Talent</span><strong>{{ talent_count }}</strong></div>
-      <div class="stat"><span>Employers</span><strong>{{ employer_count }}</strong></div>
-      <div class="stat"><span>Jobs</span><strong>{{ job_count }}</strong></div>
+  </section>
+
+  <section class="section admin-overview-section" aria-label="Marketplace overview">
+    <div class="container">
+      <div class="admin-overview-grid">
+        <article class="admin-stat admin-stat-talent">
+          <span class="admin-stat-label">Talent profiles</span>
+          <strong>{{ talent_count }}</strong>
+          <span class="admin-stat-note">Registered talent accounts</span>
+        </article>
+        <article class="admin-stat admin-stat-employers">
+          <span class="admin-stat-label">Employers</span>
+          <strong>{{ employer_count }}</strong>
+          <span class="admin-stat-note">Business accounts</span>
+        </article>
+        <article class="admin-stat admin-stat-opportunities">
+          <span class="admin-stat-label">Opportunities</span>
+          <strong>{{ job_count }}</strong>
+          <span class="admin-stat-note">All marketplace listings</span>
+        </article>
+      </div>
     </div>
-    <div class="section-heading"><div><p class="kicker">USER MANAGEMENT</p><h2>Recent accounts</h2></div></div>
-    <div class="table-card">
-      <table>
-        <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
-        <tbody>
-          {% for user in users %}
-          <tr>
-            <td><strong>{{ user.display_name }}</strong><small>{{ user.email }}</small></td>
-            <td>{{ user.role }}</td>
-            <td>{{ 'Active' if user.is_active else 'Disabled' }}</td>
-            <td>
-              {% if user.id != current_user.id %}
-              <form method="post" action="{{ url_for('admin.toggle_user', user_id=user.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-small">{{ 'Disable' if user.is_active else 'Enable' }}</button></form>
-              {% endif %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  </section>
+
+  <section class="section admin-section" id="accounts" aria-labelledby="accounts-heading">
+    <div class="container">
+      <div class="section-heading admin-section-heading">
+        <div>
+          <p class="kicker">USER MANAGEMENT</p>
+          <h2 id="accounts-heading">Recent accounts</h2>
+        </div>
+        <p>Manage account access. Your own account cannot be disabled here.</p>
+      </div>
+      <div class="table-card admin-table-card" role="region" aria-label="Recent accounts table" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td><strong>{{ user.display_name }}</strong><small>{{ user.email }}</small></td>
+              <td><span class="admin-role-badge admin-role-{{ user.role }}">{{ user.role|title }}</span></td>
+              <td><span class="status admin-status admin-status-{{ 'active' if user.is_active else 'disabled' }}">{{ 'Active' if user.is_active else 'Disabled' }}</span></td>
+              <td>
+                {% if user.id != current_user.id %}
+                <form method="post" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" class="admin-toggle-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="button button-small {{ 'button-outline' if user.is_active else '' }}" type="submit" aria-label="{{ 'Disable' if user.is_active else 'Enable' }} {{ user.display_name }}">
+                    {{ 'Disable account' if user.is_active else 'Enable account' }}
+                  </button>
+                </form>
+                {% else %}
+                <span class="admin-self-note">Current account</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td class="admin-empty-row" colspan="4">No accounts to show.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-</section>
-<section class="section">
-  <div class="container">
-    <div class="section-heading"><div><p class="kicker">IDENTITY & BUSINESS</p><h2>Verification requests</h2></div><p>Review profile information and the applicant's context. Do not request or store identity documents here.</p></div>
-    <div class="table-card">
-      <table>
-        <thead><tr><th>Applicant</th><th>Type</th><th>Request context</th><th>Review</th></tr></thead>
-        <tbody>
-          {% for profile in pending_talents %}
-          <tr>
-            <td><strong>{{ profile.full_name }}</strong><small>{{ profile.user.email }}</small></td>
-            <td>Talent identity</td>
-            <td>{{ profile.verification_request_note or 'No context provided' }}</td>
-            <td>
-              <form method="post" action="{{ url_for('admin.verify_talent', profile_id=profile.id) }}" class="form-stack">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <select name="status" required><option value="">Choose decision</option><option value="verified">Approve</option><option value="rejected">Reject</option></select>
-                <textarea name="review_notes" maxlength="2000" rows="3" required aria-label="Talent verification rationale" placeholder="Record the review rationale."></textarea>
-                <button class="button button-small">Save decision</button>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-          {% for profile in pending_employers %}
-          <tr>
-            <td><strong>{{ profile.business_name }}</strong><small>{{ profile.user.email }}</small></td>
-            <td>Business</td>
-            <td>{{ profile.verification_request_note or 'No context provided' }}</td>
-            <td>
-              <form method="post" action="{{ url_for('admin.verify_employer', profile_id=profile.id) }}" class="form-stack">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <select name="status" required><option value="">Choose decision</option><option value="verified">Approve</option><option value="rejected">Reject</option></select>
-                <textarea name="review_notes" maxlength="2000" rows="3" required aria-label="Business verification rationale" placeholder="Record the review rationale."></textarea>
-                <button class="button button-small">Save decision</button>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-          {% if not pending_talents and not pending_employers %}
-          <tr><td colspan="4">No verification requests are pending.</td></tr>
-          {% endif %}
-        </tbody>
-      </table>
+  </section>
+
+  <section class="section admin-section section-muted" id="verifications" aria-labelledby="verifications-heading">
+    <div class="container">
+      <div class="section-heading admin-section-heading">
+        <div>
+          <p class="kicker">IDENTITY & BUSINESS</p>
+          <h2 id="verifications-heading">Verification requests</h2>
+        </div>
+        <p>Review the request context. Do not request or store identity documents here.</p>
+      </div>
+      <div class="table-card admin-table-card" role="region" aria-label="Verification requests table" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Applicant</th><th scope="col">Type</th><th scope="col">Request context</th><th scope="col">Review</th></tr>
+          </thead>
+          <tbody>
+            {% for profile in pending_talents %}
+            <tr>
+              <td><strong>{{ profile.full_name }}</strong><small>{{ profile.user.email }}</small></td>
+              <td>Talent identity</td>
+              <td>{{ profile.verification_request_note or 'No context provided' }}</td>
+              <td>
+                <form method="post" action="{{ url_for('admin.verify_talent', profile_id=profile.id) }}" class="admin-review-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label for="talent-decision-{{ profile.id }}">Decision</label>
+                  <select id="talent-decision-{{ profile.id }}" name="status" required>
+                    <option value="">Choose decision</option>
+                    <option value="verified">Approve</option>
+                    <option value="rejected">Reject</option>
+                  </select>
+                  <label for="talent-rationale-{{ profile.id }}">Review rationale</label>
+                  <textarea id="talent-rationale-{{ profile.id }}" name="review_notes" maxlength="2000" rows="3" required aria-describedby="talent-rationale-help-{{ profile.id }}" placeholder="Record the review rationale."></textarea>
+                  <small id="talent-rationale-help-{{ profile.id }}">Required; up to 2,000 characters.</small>
+                  <button class="button button-small" type="submit" aria-label="Save verification decision for {{ profile.full_name }}">Save decision</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% for profile in pending_employers %}
+            <tr>
+              <td><strong>{{ profile.business_name }}</strong><small>{{ profile.user.email }}</small></td>
+              <td>Business</td>
+              <td>{{ profile.verification_request_note or 'No context provided' }}</td>
+              <td>
+                <form method="post" action="{{ url_for('admin.verify_employer', profile_id=profile.id) }}" class="admin-review-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label for="business-decision-{{ profile.id }}">Decision</label>
+                  <select id="business-decision-{{ profile.id }}" name="status" required>
+                    <option value="">Choose decision</option>
+                    <option value="verified">Approve</option>
+                    <option value="rejected">Reject</option>
+                  </select>
+                  <label for="business-rationale-{{ profile.id }}">Review rationale</label>
+                  <textarea id="business-rationale-{{ profile.id }}" name="review_notes" maxlength="2000" rows="3" required aria-describedby="business-rationale-help-{{ profile.id }}" placeholder="Record the review rationale."></textarea>
+                  <small id="business-rationale-help-{{ profile.id }}">Required; up to 2,000 characters.</small>
+                  <button class="button button-small" type="submit" aria-label="Save verification decision for {{ profile.business_name }}">Save decision</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not pending_talents and not pending_employers %}
+            <tr><td class="admin-empty-row" colspan="4">No verification requests are pending.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-</section>
-<section class="section">
-  <div class="container">
-    <div class="section-heading"><div><p class="kicker">MARKETPLACE MODERATION</p><h2>Recent opportunities</h2></div></div>
-    <div class="table-card">
-      <table>
-        <thead><tr><th>Opportunity</th><th>Employer</th><th>Status</th><th>Moderate</th></tr></thead>
-        <tbody>
-          {% for job in jobs %}
-          <tr>
-            <td><strong>{{ job.title }}</strong><small>{{ job.category }}</small></td>
-            <td>{{ job.employer.business_name }}</td>
-            <td>{{ job.status }}</td>
-            <td>
-              <form method="post" action="{{ url_for('admin_jobs.status', job_id=job.id) }}" class="actions">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <select name="status"><option {% if job.status == 'published' %}selected{% endif %}>published</option><option {% if job.status == 'closed' %}selected{% endif %}>closed</option><option {% if job.status == 'suspended' %}selected{% endif %}>suspended</option></select>
-                <button class="button button-small">Apply</button>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  </section>
+
+  <section class="section admin-section" id="opportunities" aria-labelledby="opportunities-heading">
+    <div class="container">
+      <div class="section-heading admin-section-heading">
+        <div>
+          <p class="kicker">MARKETPLACE MODERATION</p>
+          <h2 id="opportunities-heading">Recent opportunities</h2>
+        </div>
+        <p>Update listing status when moderation or operational review requires it.</p>
+      </div>
+      <div class="table-card admin-table-card" role="region" aria-label="Recent opportunities table" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Opportunity</th><th scope="col">Employer</th><th scope="col">Status</th><th scope="col">Moderate</th></tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+            <tr>
+              <td><strong>{{ job.title }}</strong><small>{{ job.category }}</small></td>
+              <td>{{ job.employer.business_name }}</td>
+              <td><span class="status admin-status admin-status-{{ job.status }}">{{ job.status|replace('_', ' ')|title }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('admin_jobs.status', job_id=job.id) }}" class="admin-job-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label class="visually-hidden" for="job-status-{{ job.id }}">Status for {{ job.title }}</label>
+                  <select id="job-status-{{ job.id }}" name="status">
+                    <option value="published" {% if job.status == 'published' %}selected{% endif %}>Published</option>
+                    <option value="closed" {% if job.status == 'closed' %}selected{% endif %}>Closed</option>
+                    <option value="suspended" {% if job.status == 'suspended' %}selected{% endif %}>Suspended</option>
+                  </select>
+                  <button class="button button-small" type="submit" aria-label="Save status for {{ job.title }}">Apply</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td class="admin-empty-row" colspan="4">No opportunities to review.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-</section>
-<section class="section">
-  <div class="container">
-    <div class="section-heading">
-      <div><p class="kicker">TRUST & SAFETY</p><h2>Open user reports</h2></div>
-      <p>Review reports against evidence. Each status update requires a note recorded in the audit trail.</p>
+  </section>
+
+  <section class="section admin-section section-muted" id="reports" aria-labelledby="reports-heading">
+    <div class="container">
+      <div class="section-heading admin-section-heading">
+        <div>
+          <p class="kicker">TRUST & SAFETY</p>
+          <h2 id="reports-heading">Open user reports</h2>
+        </div>
+        <p>Review reports against evidence. Each status update requires a note recorded in the audit trail.</p>
+      </div>
+      <div class="table-card admin-table-card" role="region" aria-label="Open user reports table" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Report</th><th scope="col">Reporter</th><th scope="col">Target</th><th scope="col">Status</th><th scope="col">Review evidence and action</th></tr>
+          </thead>
+          <tbody>
+            {% for report in reports %}
+            <tr>
+              <td><strong>{{ report.reason|replace('_', ' ')|title }}</strong><small>{{ report.details or 'No additional details' }}</small></td>
+              <td>{{ report.reporter.display_name }}</td>
+              <td>{% if report.target_type == 'user' %}User #{{ report.target_id }}{% else %}Job #{{ report.target_id }}{% endif %}</td>
+              <td><span class="status admin-status admin-status-{{ report.status }}">{{ report.status|replace('_', ' ')|title }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('moderation.review_report', report_id=report.id) }}" class="admin-review-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label for="report-status-{{ report.id }}">Decision</label>
+                  <select id="report-status-{{ report.id }}" name="status">
+                    <option value="under_review" {% if report.status == 'under_review' %}selected{% endif %}>Under review</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="dismissed">Dismissed</option>
+                  </select>
+                  <label for="report-rationale-{{ report.id }}">Review evidence and rationale</label>
+                  <textarea id="report-rationale-{{ report.id }}" name="review_notes" maxlength="2000" rows="3" required aria-describedby="report-rationale-help-{{ report.id }}" placeholder="Summarize what you checked and why this status is appropriate.">{{ report.review_notes or '' }}</textarea>
+                  <small id="report-rationale-help-{{ report.id }}">Required; up to 2,000 characters.</small>
+                  <button class="button button-small" type="submit" aria-label="Save review for report {{ report.id }}">Save review</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td class="admin-empty-row" colspan="5">No open reports.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
-    <div class="table-card">
-      <table>
-        <thead><tr><th>Report</th><th>Reporter</th><th>Target</th><th>Status</th><th>Review evidence and action</th></tr></thead>
-        <tbody>
-          {% for report in reports %}
-          <tr>
-            <td><strong>{{ report.reason|replace('_', ' ')|title }}</strong><small>{{ report.details or 'No additional details' }}</small></td>
-            <td>{{ report.reporter.display_name }}</td>
-            <td>{% if report.target_type == 'user' %}User #{{ report.target_id }}{% else %}Job #{{ report.target_id }}{% endif %}</td>
-            <td>{{ report.status|replace('_', ' ')|title }}</td>
-            <td>
-              <form method="post" action="{{ url_for('moderation.review_report', report_id=report.id) }}" class="form-stack">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <select name="status"><option value="under_review" {% if report.status == 'under_review' %}selected{% endif %}>Under review</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select>
-                <textarea name="review_notes" maxlength="2000" rows="3" required aria-label="Review evidence and rationale" placeholder="Summarize what you checked and why this status is appropriate.">{{ report.review_notes or '' }}</textarea>
-                <button class="button button-small">Save review</button>
-              </form>
-            </td>
-          </tr>
-          {% else %}
-          <tr><td colspan="5">No open reports.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+  </section>
+</div>
 {% endblock %}

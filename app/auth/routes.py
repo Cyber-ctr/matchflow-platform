@@ -89,7 +89,8 @@ def register():
     db.session.commit()
     from app.auth.verify_routes import send_verification_email
     from flask import current_app
-    if send_verification_email(user):
+    verification_email_sent = send_verification_email(user)
+    if verification_email_sent:
         current_app.logger.info('Verification email sent for user_id=%s', user.id)
     else:
         if current_app.config.get('TESTING') or current_app.debug:
@@ -100,7 +101,14 @@ def register():
                 user.id,
             )
     login_user(user)
-    flash('Welcome to MatchFlow. Verify your email to apply, message, post jobs or use billing.', 'success')
+    if verification_email_sent:
+        flash('Welcome to MatchFlow. Verify your email to apply, message, post jobs or use billing.', 'success')
+    else:
+        flash(
+            'Your account was created, but we could not send the verification email. '
+            'Use the resend option on this page to request a new link.',
+            'error',
+        )
     return redirect(url_for('dashboard'))
 
 

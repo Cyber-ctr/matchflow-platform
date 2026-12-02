@@ -54,6 +54,29 @@
   roles.forEach((role) => role.addEventListener('change', updateRoleFields));
   updateRoleFields();
 
+  const jobCategory = document.querySelector('[data-job-category]');
+  const skillCategoryList = document.querySelector('[data-skill-category-list]');
+  if (jobCategory && skillCategoryList) {
+    function updateSkillCategory() {
+      skillCategoryList.querySelectorAll('[data-skill-category]').forEach((group) => {
+        const isSelected = group.dataset.skillCategory === jobCategory.value;
+        group.hidden = !isSelected;
+        group.open = isSelected;
+        group.querySelectorAll('input[name="skills"]').forEach((checkbox) => {
+          checkbox.disabled = !isSelected;
+        });
+      });
+    }
+
+    jobCategory.addEventListener('change', updateSkillCategory);
+    updateSkillCategory();
+  }
+
+  const messageList = document.querySelector('[data-message-list]');
+  if (messageList) {
+    messageList.scrollTop = messageList.scrollHeight;
+  }
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/static/sw.js').catch(function () {});
