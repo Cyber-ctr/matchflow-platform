@@ -1,4 +1,4 @@
-# MatchFlow — Production Web/PWA
+# MekWok — Production Web/PWA
 
 MatchFlow is a mobile-first talent marketplace for Cameroon-focused SME hiring, junior freelance work and structured apprenticeships. The application is designed so the same backend can later support native mobile clients.
 
@@ -37,7 +37,7 @@ MatchFlow is a mobile-first talent marketplace for Cameroon-focused SME hiring, 
 
 ## Important production note
 
-This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MatchFlow’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
+This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MekWok’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
 
 ## 1. Local setup — Windows
 
