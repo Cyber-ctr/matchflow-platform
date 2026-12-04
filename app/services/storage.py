@@ -79,6 +79,6 @@ def get_storage():
             bucket=bucket,
             endpoint_url=current_app.config.get('OBJECT_STORAGE_ENDPOINT_URL'),
             region=current_app.config.get('OBJECT_STORAGE_REGION', 'auto'),
-            prefix=current_app.config.get('OBJECT_STORAGE_PREFIX', 'matchflow'),
+            prefix=current_app.config.get('OBJECT_STORAGE_PREFIX', 'mekwok'),
         )
     return LocalObjectStorage(current_app.config['UPLOAD_FOLDER'])

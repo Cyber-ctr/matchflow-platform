@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<section class="auth-section">
+<section class="auth-section auth-login">
   <div class="auth-card">
-    <img src="{{ url_for('static', filename='icons/logo-primary.png') }}" class="auth-logo" alt="MatchFlow">
+    <img src="{{ url_for('static', filename='images/branding/mekwok-logo-on-light.png') }}" class="auth-logo" alt="MekWOK">
     <p class="kicker">WELCOME BACK</p>
-    <h1>Log in to MatchFlow</h1>
+    <h1>Log in to MekWOK</h1>
     <p>Manage your opportunities, applications, and conversations.</p>
     <form method="post" class="form-stack">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

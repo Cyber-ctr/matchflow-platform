@@ -4,20 +4,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B1F3A">
-    <meta name="description" content="MatchFlow connects verified junior talent with SMEs for jobs, freelance work and apprenticeships.">
+    <meta name="description" content="MekWOK connects verified junior talent with SMEs for jobs, freelance work and apprenticeships.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MekWOK">
+    <meta property="og:title" content="MekWOK — Connecting talent, building futures">
+    <meta property="og:description" content="Skills-first jobs, freelance opportunities and apprenticeships for Cameroon and Africa.">
+    <meta property="og:image" content="{{ url_for('static', filename='images/branding/mekwok-logo-on-light.png', _external=True) }}">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
-    <link rel="icon" href="{{ url_for('static', filename='icons/favicon.png') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/branding/mekwok-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/enhancements.css') }}">
-    <title>{% block title %}MatchFlow{% endblock %} · MatchFlow</title>
+    <title>{% block title %}MekWOK{% endblock %} · MekWOK</title>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header">
   <div class="container nav-wrap">
-    <a class="brand" href="{{ url_for('main.home') }}" aria-label="MatchFlow home">
-      <img src="{{ url_for('static', filename='icons/logo-primary.png') }}" alt="MatchFlow" class="brand-logo">
+    <a class="brand" href="{{ url_for('main.home') }}" aria-label="MekWOK home">
+      <img src="{{ url_for('static', filename='images/branding/mekwok-app-icon.png') }}" alt="" class="brand-mark">
+      <span class="brand-name">MekWOK</span>
     </a>
     <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle>
       <span aria-hidden="true">☰</span>
@@ -49,7 +56,7 @@
         </form>
       {% else %}
         <a href="{{ url_for('auth.login') }}">Log in</a>
-        <a class="button button-small" href="{{ url_for('auth.register') }}">Join MatchFlow</a>
+        <a class="button button-small" href="{{ url_for('auth.register') }}">Join MekWOK</a>
       {% endif %}
     </nav>
   </div>
@@ -79,8 +86,8 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
-      <a class="footer-home" href="{{ url_for('main.home') }}" aria-label="MatchFlow home">
-        <img src="{{ url_for('static', filename='icons/logo-primary.png') }}" alt="MatchFlow" class="footer-logo">
+      <a class="footer-home" href="{{ url_for('main.home') }}" aria-label="MekWOK home">
+        <img src="{{ url_for('static', filename='images/branding/mekwok-monochrome-light.png') }}" alt="MekWOK" class="footer-logo-asset">
       </a>
       <p>Connecting emerging talent with businesses building what comes next.</p>
     </div>
@@ -96,7 +103,7 @@
     </nav>
   </div>
   <div class="container footer-bottom">
-    <span>© {{ now.year }} MatchFlow</span>
+    <span>© {{ now.year }} MekWOK</span>
     <span>Building opportunity across Cameroon and Africa.</span>
   </div>
 </footer>

@@ -44,7 +44,7 @@
 - [ ] Before enabling object storage for an existing installation, copy `instance/uploads/` into the configured bucket prefix so existing CV keys continue to resolve.
 - [ ] Set `SENTRY_DSN` to enable Flask error monitoring. Keep `send_default_pii` disabled and never put tokens or upload contents into log messages.
 - [ ] Ship JSON application logs to a centralized log service and alert on elevated 5xx rates and error-monitoring events.
-- [ ] For Docker Compose, verify the `db-backup` service creates daily archives in the `matchflow_backups` volume and performs a restore test weekly.
+- [ ] For Docker Compose, verify the `db-backup` service creates daily archives in the `mekwok_backups` volume and performs a restore test weekly.
 - [ ] Copy backups off the application host to encrypted, access-controlled storage; configure retention and alert on failed jobs.
 - [ ] For non-Compose PostgreSQL, schedule `scripts/postgres-backup.sh backup` and periodically run `scripts/postgres-backup.sh restore-test <archive>` with PostgreSQL client tools installed and a role allowed to create/drop temporary databases.
 - [ ] Record restore-test results and verify recovery-point and recovery-time objectives.

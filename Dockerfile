@@ -11,11 +11,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN useradd --create-home --shell /usr/sbin/nologin matchflow \
+RUN useradd --create-home --shell /usr/sbin/nologin mekwok \
     && mkdir -p instance/uploads \
-    && chown -R matchflow:matchflow /app
+    && chown -R mekwok:mekwok /app
 
-USER matchflow
+USER mekwok
 
 EXPOSE 8000
 

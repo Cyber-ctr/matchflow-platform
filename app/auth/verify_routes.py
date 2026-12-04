@@ -12,7 +12,7 @@ bp = Blueprint('verify', __name__, url_prefix='/auth')
 
 def serializer():
     from flask import current_app
-    return URLSafeTimedSerializer(current_app.config['SECRET_KEY'], salt='matchflow-email-verify')
+    return URLSafeTimedSerializer(current_app.config['SECRET_KEY'], salt='mekwok-email-verify')
 
 
 def build_token(email):
@@ -25,8 +25,8 @@ def send_verification_email(user):
     )
     return send_email(
         user.email,
-        'Verify your MatchFlow email',
-        f'Verify your MatchFlow account within 24 hours:\n\n{verify_url}',
+        'Verify your MekWOK email',
+        f'Verify your MekWOK account within 24 hours:\n\n{verify_url}',
     )
 
 

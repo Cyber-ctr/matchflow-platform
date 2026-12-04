@@ -1,7 +1,7 @@
 {
-  "name": "MatchFlow",
-  "short_name": "MatchFlow",
-  "description": "Talent, jobs and apprenticeship matching for SMEs.",
+  "name": "MekWOK",
+  "short_name": "MekWOK",
+  "description": "Connecting talent, building futures: skills-first jobs, freelance work and apprenticeships.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

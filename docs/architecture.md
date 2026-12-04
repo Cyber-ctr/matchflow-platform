@@ -1,10 +1,10 @@
-# MatchFlow Architecture
+# MekWOK Architecture
 
 ## High-level
 
 ```text
                        +----------------------+
-                       |  MatchFlow Web/PWA   |
+                       |  MekWOK Web/PWA   |
                        |  HTML/CSS/JS         |
                        +----------+-----------+
                                   |

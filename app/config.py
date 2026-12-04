@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def database_uri():
     url = os.getenv('DATABASE_URL', '').strip()
     if not url:
-        return f"sqlite:///{BASE_DIR / 'matchflow.db'}"
+        return f"sqlite:///{BASE_DIR / 'mekwok.db'}"
     if url.startswith('postgres://'):
         url = url.replace('postgres://', 'postgresql+psycopg://', 1)
     elif url.startswith('postgresql://'):
@@ -49,13 +49,13 @@ class Config:
         or os.getenv('REDIS_URL')
         or 'memory://'
     )
-    APP_NAME = 'MatchFlow'
-    CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', 'hello@matchflow.cm')
+    APP_NAME = 'MekWOK'
+    CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', 'hello@mekwok.cm')
     UPLOAD_FOLDER = str(BASE_DIR / 'instance' / 'uploads')
     OBJECT_STORAGE_BUCKET = os.getenv('OBJECT_STORAGE_BUCKET', '')
     OBJECT_STORAGE_ENDPOINT_URL = os.getenv('OBJECT_STORAGE_ENDPOINT_URL', '')
     OBJECT_STORAGE_REGION = os.getenv('OBJECT_STORAGE_REGION', 'auto')
-    OBJECT_STORAGE_PREFIX = os.getenv('OBJECT_STORAGE_PREFIX', 'matchflow')
+    OBJECT_STORAGE_PREFIX = os.getenv('OBJECT_STORAGE_PREFIX', 'mekwok')
     SENTRY_DSN = os.getenv('SENTRY_DSN', '')
     SENTRY_TRACES_SAMPLE_RATE = float(os.getenv('SENTRY_TRACES_SAMPLE_RATE', '0'))
     LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')

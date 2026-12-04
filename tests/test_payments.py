@@ -19,7 +19,7 @@ def test_payunit_is_not_presented_as_live_checkout(client, app):
         'password': 'StrongPass123',
     })
     billing_page = client.get('/employer/billing')
-    assert b'PayUnit is MatchFlow' in billing_page.data
+    assert b'PayUnit is MekWOK' in billing_page.data
     assert b'setup in progress' in billing_page.data
     assert b'no charge' in billing_page.data
 

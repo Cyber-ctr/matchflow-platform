@@ -19,7 +19,7 @@ def _seed_demo(app):
 
 def test_talent_dashboard_recommendations_do_not_show_empty_state(app, client):
     _seed_demo(app)
-    _login(client, 'demo.talent@matchflow.local', 'DemoTalent@123')
+    _login(client, 'demo.talent@mekwok.local', 'DemoTalent@123')
 
     response = client.get('/talent/dashboard')
 
@@ -49,7 +49,7 @@ def test_talent_dashboard_has_clear_empty_state(client, app):
 
 def test_employer_talent_search_renders_results_and_accessible_filters(app, client):
     _seed_demo(app)
-    _login(client, 'demo.sme@matchflow.local', 'DemoEmployer@123')
+    _login(client, 'demo.sme@mekwok.local', 'DemoEmployer@123')
 
     response = client.get('/employer/talent')
 
@@ -79,7 +79,7 @@ def test_applicant_status_controls_have_accessible_names(app, client):
         db.session.commit()
         job_id = job.id
 
-    _login(client, 'demo.sme@matchflow.local', 'DemoEmployer@123')
+    _login(client, 'demo.sme@mekwok.local', 'DemoEmployer@123')
     response = client.get(f'/employer/jobs/{job_id}/applicants')
 
     assert response.status_code == 200
@@ -89,7 +89,7 @@ def test_applicant_status_controls_have_accessible_names(app, client):
 
 def test_job_form_explains_and_groups_skills_by_category(app, client):
     _seed_demo(app)
-    _login(client, 'demo.sme@matchflow.local', 'DemoEmployer@123')
+    _login(client, 'demo.sme@mekwok.local', 'DemoEmployer@123')
 
     response = client.get('/employer/jobs/new')
 
@@ -160,7 +160,7 @@ def test_admin_dashboard_has_navigation_and_accessible_management_tables(app, cl
     response = client.get('/admin/')
 
     assert response.status_code == 200
-    assert b'MatchFlow operations' in response.data
+    assert b'MekWOK operations' in response.data
     assert b'href="#accounts"' in response.data
     assert b'href="#verifications"' in response.data
     assert b'href="#opportunities"' in response.data
@@ -183,7 +183,7 @@ def test_admin_dashboard_has_navigation_and_accessible_management_tables(app, cl
 def test_saved_opportunities_empty_state_renders_without_template_syntax(app):
     _seed_demo(app)
     client = app.test_client()
-    _login(client, 'demo.talent@matchflow.local', 'DemoTalent@123')
+    _login(client, 'demo.talent@mekwok.local', 'DemoTalent@123')
 
     response = client.get('/talent/saved')
 

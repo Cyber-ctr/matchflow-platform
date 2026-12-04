@@ -11,7 +11,7 @@ bp = Blueprint('password_reset', __name__, url_prefix='/auth')
 
 def serializer():
     from flask import current_app
-    return URLSafeTimedSerializer(current_app.config['SECRET_KEY'], salt='matchflow-password-reset')
+    return URLSafeTimedSerializer(current_app.config['SECRET_KEY'], salt='mekwok-password-reset')
 
 
 @bp.post('/forgot-password')
@@ -24,8 +24,8 @@ def request_reset():
         from app.services.email import send_email
         sent = send_email(
             email,
-            'Reset your MatchFlow password',
-            f'Use this link within 60 minutes to reset your MatchFlow password:\n\n{reset_url}',
+            'Reset your MekWOK password',
+            f'Use this link within 60 minutes to reset your MekWOK password:\n\n{reset_url}',
         )
         from flask import current_app
         if not sent:

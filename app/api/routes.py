@@ -15,8 +15,8 @@ def health():
         db.session.execute(text('SELECT 1'))
     except Exception:
         db.session.rollback()
-        return jsonify({'status': 'degraded', 'service': 'matchflow'}), 503
-    return jsonify({'status': 'ok', 'service': 'matchflow', 'database': 'ok'})
+        return jsonify({'status': 'degraded', 'service': 'mekwok'}), 503
+    return jsonify({'status': 'ok', 'service': 'mekwok', 'database': 'ok'})
 
 
 @bp.get('/jobs')

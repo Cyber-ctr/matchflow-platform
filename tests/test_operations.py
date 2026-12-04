@@ -211,7 +211,7 @@ def test_report_cannot_be_closed_without_review_notes(client, app):
 
 def test_json_logs_include_request_context(app):
     record = logging.LogRecord(
-        'matchflow', logging.INFO, __file__, 1, 'operation complete', (), None,
+        'mekwok', logging.INFO, __file__, 1, 'operation complete', (), None,
     )
     with app.test_request_context('/health', method='GET'):
         from flask import g
@@ -224,7 +224,7 @@ def test_json_logs_include_request_context(app):
 
 def test_json_logs_redact_auth_tokens_from_paths(app):
     record = logging.LogRecord(
-        'matchflow', logging.INFO, __file__, 1, 'request failed', (), None,
+        'mekwok', logging.INFO, __file__, 1, 'request failed', (), None,
     )
     with app.test_request_context('/auth/reset-password/secret-token'):
         from flask import g

@@ -20,4 +20,4 @@ for path in root.joinpath('app/templates').rglob('*.html'):
 if errors:
     print('\n'.join(errors))
     raise SystemExit(1)
-print('MatchFlow verification passed: Python syntax and Jinja templates are valid.')
+print('MekWOK verification passed: Python syntax and Jinja templates are valid.')

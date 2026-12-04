@@ -6,12 +6,12 @@
     <div class="hero-copy">
       <p class="eyebrow">CAMEROON-FIRST · SKILLS-LED · HUMAN</p>
       <h1>Give potential a way to <span>prove itself.</span></h1>
-      <p class="lead">MatchFlow helps Cameroon’s SMEs meet emerging talent through practical opportunities, guided apprenticeships and visible progress, not just a CV.</p>
+      <p class="lead">MekWOK helps Cameroon’s SMEs meet emerging talent through practical opportunities, guided apprenticeships and visible progress, not just a CV.</p>
       <div class="hero-actions">
         <a class="button" href="{{ url_for('main.jobs') }}">Explore opportunities <span aria-hidden="true">→</span></a>
-        <a class="button button-outline" href="{{ url_for('auth.register') }}">Build your MatchFlow profile</a>
+        <a class="button button-outline" href="{{ url_for('auth.register') }}">Build your MekWOK profile</a>
       </div>
-      <div class="trust-row" aria-label="MatchFlow strengths">
+      <div class="trust-row" aria-label="MekWOK strengths">
         <span>Skills before credentials</span>
         <span>Progress you can see</span>
         <span>Made for local teams</span>
@@ -20,7 +20,7 @@
     <div class="hero-card journey-preview" aria-label="Example apprenticeship journey">
       <div class="journey-preview-head">
         <div>
-          <span class="journey-label">THE MATCHFLOW METHOD</span>
+          <img class="journey-preview-brand" src="{{ url_for('static', filename='images/branding/mekwok-logo-on-navy.png') }}" alt="MekWOK">
           <h2>Learn by doing.</h2>
         </div>
         <span class="journey-live"><span class="status-dot"></span> A clearer first step</span>
@@ -56,7 +56,7 @@
   <div class="container">
     <div class="section-heading">
       <div><p class="kicker">MORE THAN A JOB BOARD</p><h2>Make early-career work count.</h2></div>
-      <p>Great potential deserves more than a profile view. MatchFlow brings opportunity, coaching and proof of progress into one practical journey.</p>
+      <p>Great potential deserves more than a profile view. MekWOK brings opportunity, coaching and proof of progress into one practical journey.</p>
     </div>
     <div class="feature-grid">
       <article>
@@ -96,7 +96,7 @@
       {% else %}
       <div class="empty-state">
         <h3>Good work starts with a first opportunity.</h3>
-        <p>New employer listings will appear here as they join the MatchFlow community.</p>
+        <p>New employer listings will appear here as they join the MekWOK community.</p>
         <a class="button button-outline" href="{{ url_for('main.jobs') }}">Browse all opportunities</a>
       </div>
       {% endfor %}
@@ -111,7 +111,7 @@
       <h2>Turn a first chance into lasting proof.</h2>
       <p>Join a growing network where young talent and ambitious businesses move forward together.</p>
     </div>
-    <a class="button button-light" href="{{ url_for('auth.register') }}">Join MatchFlow</a>
+    <a class="button button-light" href="{{ url_for('auth.register') }}">Join MekWOK</a>
   </div>
 </section>
 {% endblock %}

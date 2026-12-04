@@ -25,8 +25,8 @@ def register_commands(app):
 
         if send_email(
             recipient,
-            'MatchFlow SMTP test',
-            'This is a test message from MatchFlow. SMTP delivery is working.',
+            'MekWOK SMTP test',
+            'This is a test message from MekWOK. SMTP delivery is working.',
         ):
             click.echo('SMTP test email sent.')
             return
@@ -118,8 +118,8 @@ def register_commands(app):
         """Seed clearly labelled demo users and sample opportunities."""
         from app.models import Job
         demo_emails = {
-            'demo.talent@matchflow.local': 'talent',
-            'demo.sme@matchflow.local': 'employer',
+            'demo.talent@mekwok.local': 'talent',
+            'demo.sme@mekwok.local': 'employer',
         }
         if force:
             for email in demo_emails:
@@ -152,13 +152,13 @@ def register_commands(app):
             return
         skills = {s.name: s for s in Skill.query.all()}
         talent_user = User(
-            email='demo.talent@matchflow.local',
+            email='demo.talent@mekwok.local',
             role='talent',
             is_email_verified=True,
         )
         talent_user.set_password('DemoTalent@123')
         employer_user = User(
-            email='demo.sme@matchflow.local',
+            email='demo.sme@mekwok.local',
             role='employer',
             is_email_verified=True,
         )
@@ -175,7 +175,7 @@ def register_commands(app):
         employer = EmployerProfile(
             user_id=employer_user.id, business_name='Demo SME Cameroon',
             industry='Technology', city='Douala', verified=True,
-            description='Demo employer profile for testing MatchFlow.',
+            description='Demo employer profile for testing MekWOK.',
         )
         db.session.add_all([talent, employer])
         db.session.flush()

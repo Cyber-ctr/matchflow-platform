@@ -102,7 +102,7 @@ def register():
             )
     login_user(user)
     if verification_email_sent:
-        flash('Welcome to MatchFlow. Verify your email to apply, message, post jobs or use billing.', 'success')
+        flash('Welcome to MekWOK. Verify your email to apply, message, post jobs or use billing.', 'success')
     else:
         flash(
             'Your account was created, but we could not send the verification email. '
@@ -128,13 +128,13 @@ def delete_account():
         return redirect(url_for('dashboard'))
     user = current_user
     # Anonymise rather than hard-delete so marketplace/audit relationships remain intact.
-    user.email = f'deleted-{uuid.uuid4().hex[:16]}@invalid.matchflow'
+    user.email = f'deleted-{uuid.uuid4().hex[:16]}@invalid.mekwok'
     user.is_active = False
     user.is_email_verified = False
     user.password_hash = uuid.uuid4().hex
     if user.talent_profile:
         profile = user.talent_profile
-        profile.full_name = 'Deleted MatchFlow User'
+        profile.full_name = 'Deleted MekWOK User'
         profile.phone = None
         profile.city = None
         profile.bio = None
@@ -148,7 +148,7 @@ def delete_account():
         profile.verification_requested_at = None
     if user.employer_profile:
         profile = user.employer_profile
-        profile.business_name = 'Deleted MatchFlow Business'
+        profile.business_name = 'Deleted MekWOK Business'
         profile.phone = None
         profile.city = None
         profile.description = None
@@ -161,5 +161,5 @@ def delete_account():
         profile.verification_requested_at = None
     db.session.commit()
     logout_user()
-    flash('Your MatchFlow account has been deactivated and personal profile data anonymised.', 'success')
+    flash('Your MekWOK account has been deactivated and personal profile data anonymised.', 'success')
     return redirect(url_for('main.home'))

@@ -1,11 +1,15 @@
-const CACHE = 'matchflow-v3';
+const CACHE = 'mekwok-v6';
 const APP_SHELL = [
   '/',
   '/static/css/styles.css',
   '/static/css/enhancements.css',
   '/static/js/app.js',
   '/static/manifest.webmanifest',
-  '/static/icons/favicon.png',
+  '/static/images/branding/mekwok-favicon.png',
+  '/static/images/branding/mekwok-app-icon.png',
+  '/static/images/branding/mekwok-logo-on-light.png',
+  '/static/images/branding/mekwok-logo-on-navy.png',
+  '/static/images/branding/mekwok-monochrome-light.png',
   '/static/icons/icon-512.png'
 ];
 

@@ -9,7 +9,7 @@ umask 077
 case "$mode" in
     backup)
         stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-        archive="$backup_dir/matchflow-$stamp.dump"
+        archive="$backup_dir/mekwok-$stamp.dump"
         partial="$archive.partial"
         if ! pg_dump --format=custom --no-owner --file="$partial" "$PGDATABASE"; then
             rm -f "$partial"
@@ -22,7 +22,7 @@ case "$mode" in
             exit 1
         fi
         mv "$partial" "$archive"
-        find "$backup_dir" -type f -name 'matchflow-*.dump' -mtime "+${BACKUP_RETENTION_DAYS:-30}" -delete
+        find "$backup_dir" -type f -name 'mekwok-*.dump' -mtime "+${BACKUP_RETENTION_DAYS:-30}" -delete
         printf 'Backup completed: %s\n' "$archive"
         ;;
     restore-test)
@@ -31,7 +31,7 @@ case "$mode" in
             echo "Usage: $0 restore-test <backup-archive>" >&2
             exit 2
         fi
-        test_db="matchflow_restore_test_$(date -u +%Y%m%d%H%M%S)"
+        test_db="mekwok_restore_test_$(date -u +%Y%m%d%H%M%S)"
         cleanup() {
             dropdb --if-exists "$test_db"
         }

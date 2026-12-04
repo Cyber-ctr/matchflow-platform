@@ -11,8 +11,8 @@ def add_demo_user(email, role):
 
 def test_seed_demo_repairs_verification_for_existing_accounts(app):
     with app.app_context():
-        talent = add_demo_user('demo.talent@matchflow.local', 'talent')
-        employer = add_demo_user('demo.sme@matchflow.local', 'employer')
+        talent = add_demo_user('demo.talent@mekwok.local', 'talent')
+        employer = add_demo_user('demo.sme@mekwok.local', 'employer')
         db.session.commit()
         talent_id = talent.id
         employer_id = employer.id
@@ -28,7 +28,7 @@ def test_seed_demo_repairs_verification_for_existing_accounts(app):
 
 def test_seed_demo_reports_incomplete_existing_accounts(app):
     with app.app_context():
-        add_demo_user('demo.talent@matchflow.local', 'talent')
+        add_demo_user('demo.talent@mekwok.local', 'talent')
         db.session.commit()
 
     result = app.test_cli_runner().invoke(args=['seed-demo'])

@@ -1,4 +1,4 @@
-# MatchFlow Security Checklist
+# MekWOK Security Checklist
 
 ## Implemented in the codebase
 

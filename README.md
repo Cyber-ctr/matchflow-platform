@@ -1,6 +1,6 @@
-# MatchFlow — Production Web/PWA
+# MekWOK — Production Web/PWA
 
-MatchFlow is a mobile-first talent marketplace for Cameroon-focused SME hiring, junior freelance work and structured apprenticeships. The application is designed so the same backend can later support native mobile clients.
+MekWOK is a mobile-first talent marketplace for Cameroon-focused SME hiring, junior freelance work and structured apprenticeships. The application is designed so the same backend can later support native mobile clients.
 
 ## What is included
 
@@ -37,7 +37,7 @@ MatchFlow is a mobile-first talent marketplace for Cameroon-focused SME hiring, 
 
 ## Important production note
 
-This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MatchFlow’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
+This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MekWOK’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
 
 ## 1. Local setup — Windows
 
@@ -74,7 +74,7 @@ MAIL_USE_SSL=0
 PUBLIC_BASE_URL=http://127.0.0.1:5000
 ```
 
-Keep `.env` out of source control. Restart MatchFlow after changing it, then send a test message with:
+Keep `.env` out of source control. Restart MekWOK after changing it, then send a test message with:
 
 ```powershell
 flask --app wsgi:app send-test-email recipient@example.com
@@ -84,8 +84,8 @@ The local `PUBLIC_BASE_URL` is only reachable on this computer. Set it to the de
 
 Demo accounts created by `seed-demo`:
 
-- Talent: `demo.talent@matchflow.local` / `DemoTalent@123`
-- Employer: `demo.sme@matchflow.local` / `DemoEmployer@123`
+- Talent: `demo.talent@mekwok.local` / `DemoTalent@123`
+- Employer: `demo.sme@mekwok.local` / `DemoEmployer@123`
 
 Do not use demo credentials in a production environment.
 
@@ -120,7 +120,7 @@ With SMTP configured, this sends a verification link to the admin email. Set `MA
 Set `DATABASE_URL` in `.env` to a PostgreSQL connection string, for example:
 
 ```text
-postgresql+psycopg://matchflow:strong-password@localhost:5432/matchflow
+postgresql+psycopg://mekwok:strong-password@localhost:5432/mekwok
 ```
 
 Then run:
@@ -165,7 +165,7 @@ For production, prefer a managed Redis/Valkey service rather than the in-memory 
 ## 7. Directory structure
 
 ```text
-MatchFlow_Production/
+MekWOK_Production/
 ├── app/
 │   ├── __init__.py
 │   ├── config.py

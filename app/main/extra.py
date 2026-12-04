@@ -37,7 +37,7 @@ def thread(user_id):
             return redirect(url_for('messaging.thread', user_id=user_id))
         message = Message(sender_id=current_user.id, receiver_id=user_id, body=body)
         db.session.add(message)
-        notify(other, 'New MatchFlow message', f'{current_user.display_name} sent you a message.', url_for('messaging.thread', user_id=current_user.id))
+        notify(other, 'New MekWOK message', f'{current_user.display_name} sent you a message.', url_for('messaging.thread', user_id=current_user.id))
         db.session.commit()
         return redirect(url_for('messaging.thread', user_id=user_id))
     messages = Message.query.filter(

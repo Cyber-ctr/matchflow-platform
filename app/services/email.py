@@ -17,7 +17,7 @@ def send_email(to_address, subject, body):
     port = config.get('MAIL_PORT', 587)
     username = config.get('MAIL_USERNAME')
     password = config.get('MAIL_PASSWORD')
-    sender = config.get('MAIL_DEFAULT_SENDER') or username or 'no-reply@matchflow.cm'
+    sender = config.get('MAIL_DEFAULT_SENDER') or username or 'no-reply@mekwok.cm'
     use_tls = config.get('MAIL_USE_TLS', True)
     use_ssl = config.get('MAIL_USE_SSL', False)
     if bool(username) != bool(password):

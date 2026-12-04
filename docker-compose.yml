@@ -6,14 +6,14 @@ services:
     environment:
       FLASK_ENV: production
       SECRET_KEY: local-compose-change-me
-      DATABASE_URL: postgresql+psycopg://matchflow:matchflow@db:5432/matchflow
+      DATABASE_URL: postgresql+psycopg://mekwok:mekwok@db:5432/mekwok
       SESSION_COOKIE_SECURE: "0"
       TRUST_PROXY: "0"
       RATELIMIT_STORAGE_URI: redis://valkey:6379/0
       OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-}
       OBJECT_STORAGE_ENDPOINT_URL: ${OBJECT_STORAGE_ENDPOINT_URL:-}
       OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-auto}
-      OBJECT_STORAGE_PREFIX: ${OBJECT_STORAGE_PREFIX:-matchflow}
+      OBJECT_STORAGE_PREFIX: ${OBJECT_STORAGE_PREFIX:-mekwok}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
@@ -37,13 +37,13 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: matchflow
-      POSTGRES_USER: matchflow
-      POSTGRES_PASSWORD: matchflow
+      POSTGRES_DB: mekwok
+      POSTGRES_USER: mekwok
+      POSTGRES_PASSWORD: mekwok
     volumes:
-      - matchflow_pg:/var/lib/postgresql/data
+      - mekwok_pg:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U matchflow -d matchflow"]
+      test: ["CMD-SHELL", "pg_isready -U mekwok -d mekwok"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -54,13 +54,13 @@ services:
     environment:
       PGHOST: db
       PGPORT: 5432
-      PGDATABASE: matchflow
-      PGUSER: matchflow
-      PGPASSWORD: matchflow
+      PGDATABASE: mekwok
+      PGUSER: mekwok
+      PGPASSWORD: mekwok
       BACKUP_DIR: /backups
       BACKUP_RETENTION_DAYS: 30
     volumes:
-      - matchflow_backups:/backups
+      - mekwok_backups:/backups
       - ./scripts:/scripts:ro
     depends_on:
       db:
@@ -69,12 +69,12 @@ services:
       sh -c 'set -e; while true; do
       sh /scripts/postgres-backup.sh backup;
       if [ "$$(date -u +%u)" = "7" ]; then
-      archive="$$(ls -1t /backups/matchflow-*.dump | head -n 1)";
+      archive="$$(ls -1t /backups/mekwok-*.dump | head -n 1)";
       sh /scripts/postgres-backup.sh restore-test "$$archive";
       fi;
       sleep 86400;
       done'
 
 volumes:
-  matchflow_pg:
-  matchflow_backups:
+  mekwok_pg:
+  mekwok_backups:
