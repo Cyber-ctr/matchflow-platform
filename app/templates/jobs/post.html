@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Edit opportunity' if edit else 'Post an opportunity' }}{% endblock %}
 {% block content %}
-{% set selected_category = request.form.get('category', job.category if job else 'Frontend Development') %}
+{% set selected_category = request.form.get('category', job.category if job else '') %}
 <section class="page-hero">
   <div class="container">
     <p class="kicker">EMPLOYER</p>
@@ -29,9 +29,10 @@
           </label>
           <label>Category <span class="required-mark" aria-hidden="true">*</span>
             <select name="category" required data-job-category>
-              <option value="Frontend Development" {% if selected_category == 'Frontend Development' %}selected{% endif %}>Frontend Development</option>
-              <option value="Graphic Design" {% if selected_category == 'Graphic Design' %}selected{% endif %}>Graphic Design</option>
-              <option value="Bookkeeping" {% if selected_category == 'Bookkeeping' %}selected{% endif %}>Bookkeeping</option>
+              <option value="" disabled {% if selected_category not in categories %}selected{% endif %}>Choose a category</option>
+              {% for category_option in categories %}
+              <option value="{{ category_option }}" {% if selected_category == category_option %}selected{% endif %}>{{ category_option }}</option>
+              {% endfor %}
             </select>
           </label>
         </div>

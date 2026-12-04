@@ -3,7 +3,7 @@
 
 # MekWok — Production Web/PWA
 
-MekWOK is a mobile-first talent marketplace for Cameroon-focused SME hiring, junior freelance work and structured apprenticeships. The application is designed so the same backend can later support native mobile clients.
+MekWOK is a mobile-first talent marketplace for Cameroon, connecting employers and job seekers across the country's economy, from agriculture, fisheries, forestry and extractives to household, childcare, transport, automotive, beauty, media and community services, alongside SME roles, junior freelance work and structured apprenticeships. The application is designed so the same backend can later support native mobile clients.
 
 ## What is included
 

@@ -1,7 +1,7 @@
 import re
 
 from app.extensions import db
-from app.models import Application, Job, Notification, TalentProfile, User
+from app.models import Assessment, Application, Job, Notification, Skill, TalentProfile, User
 
 
 def _login(client, email, password='StrongPass123'):
@@ -101,10 +101,70 @@ def test_job_form_explains_and_groups_skills_by_category(app, client):
     assert b'do not prevent anyone from applying' in response.data
     assert b'data-job-category' in response.data
     assert b'data-skill-category-list' in response.data
-    assert b'data-skill-category="Frontend Development" open' in response.data
-    assert b'data-skill-category="Graphic Design" hidden' in response.data
-    assert b'data-skill-category="Bookkeeping" hidden' in response.data
-    assert b'<summary>Frontend Development skills</summary>' in response.data
+    assert b'value="Agriculture &amp; Agribusiness"' in response.data
+    assert b'value="Healthcare &amp; Social Care"' in response.data
+    assert b'value="Domestic &amp; Home Services"' in response.data
+    assert b'value="Childcare &amp; Babysitting"' in response.data
+    assert b'value="Driving &amp; Transport"' in response.data
+    assert b'value="Automotive &amp; Mechanics"' in response.data
+    assert b'value="Fisheries &amp; Aquaculture"' in response.data
+    assert b'value="Forestry &amp; Timber"' in response.data
+    assert b'value="Mining &amp; Extractives"' in response.data
+    assert b'value="Beauty &amp; Personal Care"' in response.data
+    assert b'value="Media &amp; Languages"' in response.data
+    assert b'value="Community &amp; Development Services"' in response.data
+    assert b'value="Security &amp; Safety"' in response.data
+    assert b'Fish Farming' in response.data
+    assert b'French-English Translation' in response.data
+    assert b'data-skill-category="Technology &amp; Digital" hidden' in response.data
+    assert b'data-skill-category="Agriculture &amp; Agribusiness" hidden' in response.data
+    assert b'<summary>Technology &amp; Digital skills</summary>' in response.data
+
+
+def test_employer_can_post_and_filter_non_technology_opportunities(app, client):
+    _seed_demo(app)
+    _login(client, 'demo.sme@mekwok.local', 'DemoEmployer@123')
+
+    response = client.post('/employer/jobs/new', data={
+        'title': 'Poultry Farm Assistant',
+        'description': 'Support daily poultry farm operations.',
+        'category': 'Agriculture & Agribusiness',
+        'engagement_type': 'Full-time',
+        'work_type': 'On-site',
+        'city': 'Bamenda',
+    })
+
+    assert response.status_code == 302
+    with app.app_context():
+        job = Job.query.filter_by(title='Poultry Farm Assistant').one()
+        assert job.category == 'Agriculture & Agribusiness'
+
+    results = client.get('/jobs?category=Agriculture+%26+Agribusiness')
+
+    assert results.status_code == 200
+    assert b'Poultry Farm Assistant' in results.data
+    assert b'Junior Frontend Developer Apprentice' not in results.data
+    assert b'value="Agriculture &amp; Agribusiness" selected' in results.data
+
+
+def test_bootstrap_db_reclassifies_legacy_job_skill_and_assessment_categories(app):
+    _seed_demo(app)
+    with app.app_context():
+        job = Job.query.one()
+        job.category = 'Graphic Design'
+        Skill.query.filter_by(name='HTML').one().category = 'Frontend Development'
+        Skill.query.filter_by(name='Auto Mechanics').one().category = 'Construction & Skilled Trades'
+        db.session.add(Assessment(name='Legacy bookkeeping test', category='Bookkeeping'))
+        db.session.commit()
+
+    result = app.test_cli_runner().invoke(args=['bootstrap-db'])
+
+    assert result.exit_code == 0
+    with app.app_context():
+        assert Job.query.one().category == 'Creative Arts & Design'
+        assert Skill.query.filter_by(name='HTML').one().category == 'Technology & Digital'
+        assert Skill.query.filter_by(name='Auto Mechanics').one().category == 'Automotive & Mechanics'
+        assert Assessment.query.filter_by(name='Legacy bookkeeping test').one().category == 'Finance & Accounting'
 
 
 def test_messaging_empty_states_render_without_template_syntax(app, client):

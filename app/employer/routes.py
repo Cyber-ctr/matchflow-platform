@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from app.extensions import db, limiter
 from app.models import Application, Apprenticeship, AuditLog, Job, Notification, Skill
+from app.services.catalog import get_skill_categories
 from app.services.notifications import notify
 from app.utils.security import email_verified_required, role_required
 from app.utils.time import utcnow_naive
@@ -48,22 +49,29 @@ def profile():
 @limiter.limit('20 per hour', methods=['POST'])
 @role_required('employer')
 def new_job():
+    skills = Skill.query.order_by(Skill.category, Skill.name).all()
+    categories = get_skill_categories()
     if request.method == 'GET':
-        return render_template('jobs/post.html', skills=Skill.query.order_by(Skill.category, Skill.name).all(), job=None)
+        return render_template(
+            'jobs/post.html', skills=skills, categories=categories, job=None,
+        )
     title = request.form.get('title', '').strip()
     description = request.form.get('description', '').strip()
     category = request.form.get('category', '').strip()
-    allowed_categories = {'Frontend Development', 'Graphic Design', 'Bookkeeping'}
     allowed_engagement = {'Apprenticeship', 'Freelance', 'Part-time', 'Full-time'}
     allowed_work = {'Hybrid', 'Remote', 'On-site'}
-    if not title or not description or category not in allowed_categories:
+    if not title or not description or category not in categories:
         flash('Title, description and a valid category are required.', 'error')
-        return render_template('jobs/post.html', skills=Skill.query.order_by(Skill.category, Skill.name).all(), job=None), 400
+        return render_template(
+            'jobs/post.html', skills=skills, categories=categories, job=None,
+        ), 400
     engagement = request.form.get('engagement_type', 'Apprenticeship')
     work_type = request.form.get('work_type', 'Hybrid')
     if engagement not in allowed_engagement or work_type not in allowed_work:
         flash('Invalid engagement or work type.', 'error')
-        return render_template('jobs/post.html', skills=Skill.query.order_by(Skill.category, Skill.name).all(), job=None), 400
+        return render_template(
+            'jobs/post.html', skills=skills, categories=categories, job=None,
+        ), 400
     job = Job(
         employer_id=current_user.employer_profile.id,
         title=title,

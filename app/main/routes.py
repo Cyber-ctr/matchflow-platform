@@ -4,6 +4,7 @@ from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Job
+from app.services.catalog import get_skill_categories
 from app.services.matching import job_match_score
 
 bp = Blueprint('main', __name__)
@@ -21,6 +22,7 @@ def jobs():
     category = request.args.get('category', '').strip()
     city = request.args.get('city', '').strip()
     engagement = request.args.get('engagement', '').strip()
+    categories = get_skill_categories()
 
     query = Job.query.filter_by(status='published')
     if q:
@@ -33,7 +35,15 @@ def jobs():
     if engagement:
         query = query.filter(Job.engagement_type == engagement)
     listings = query.order_by(Job.created_at.desc()).all()
-    return render_template('jobs/list.html', jobs=listings, q=q, category=category, city=city, engagement=engagement)
+    return render_template(
+        'jobs/list.html',
+        jobs=listings,
+        q=q,
+        category=category,
+        city=city,
+        engagement=engagement,
+        categories=categories,
+    )
 
 
 @bp.get('/jobs/<int:job_id>')

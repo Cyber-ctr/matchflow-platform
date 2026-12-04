@@ -20,9 +20,9 @@
       <label>Category
         <select name="category">
           <option value="">All categories</option>
-          <option value="Frontend Development" {% if category == 'Frontend Development' %}selected{% endif %}>Frontend Development</option>
-          <option value="Graphic Design" {% if category == 'Graphic Design' %}selected{% endif %}>Graphic Design</option>
-          <option value="Bookkeeping" {% if category == 'Bookkeeping' %}selected{% endif %}>Bookkeeping</option>
+          {% for category_option in categories %}
+          <option value="{{ category_option }}" {% if category == category_option %}selected{% endif %}>{{ category_option }}</option>
+          {% endfor %}
         </select>
       </label>
       <label>Work type

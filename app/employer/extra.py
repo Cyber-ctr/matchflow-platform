@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 
 from app.extensions import db
 from app.models import Job, Review, Skill, TalentProfile
+from app.services.catalog import get_skill_categories
 from app.services.matching import job_match_score
 from app.utils.security import email_verified_required, role_required
 
@@ -46,10 +47,22 @@ def edit_job(job_id):
     job = db.session.get(Job, job_id)
     if not job or job.employer_id != current_user.employer_profile.id:
         abort(404)
+    skills = Skill.query.order_by(Skill.category, Skill.name).all()
+    categories = get_skill_categories()
     if request.method == 'POST':
+        category = request.form.get('category', '').strip()
+        if category not in categories:
+            flash('Choose a valid opportunity category.', 'error')
+            return render_template(
+                'jobs/post.html',
+                job=job,
+                skills=skills,
+                categories=categories,
+                edit=True,
+            ), 400
         job.title = request.form.get('title', '').strip()
         job.description = request.form.get('description', '').strip()
-        job.category = request.form.get('category', '').strip()
+        job.category = category
         job.engagement_type = request.form.get('engagement_type', 'Apprenticeship')
         job.work_type = request.form.get('work_type', 'Hybrid')
         job.city = request.form.get('city', '').strip()
@@ -59,4 +72,10 @@ def edit_job(job_id):
         db.session.commit()
         flash('Opportunity updated.', 'success')
         return redirect(url_for('employer.dashboard'))
-    return render_template('jobs/post.html', job=job, skills=Skill.query.order_by(Skill.category, Skill.name).all(), edit=True)
+    return render_template(
+        'jobs/post.html',
+        job=job,
+        skills=skills,
+        categories=categories,
+        edit=True,
+    )
