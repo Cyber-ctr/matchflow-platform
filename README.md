@@ -1,8 +1,7 @@
-<<<<<<< HEAD >>>>>>>
+
 # MekWOK — Production Web/PWA
-=======
+
 # MekWok — Production Web/PWA
->>>>>>> 7650677bf8a0f314126b8cba2298b676bbad38ed
 
 MekWOK is a mobile-first talent marketplace for Cameroon-focused SME hiring, junior freelance work and structured apprenticeships. The application is designed so the same backend can later support native mobile clients.
 
@@ -41,11 +40,10 @@ MekWOK is a mobile-first talent marketplace for Cameroon-focused SME hiring, jun
 
 ## Important production note
 
-<<<<<<< HEAD
 This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MekWOK’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
-=======
+
 This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MekWok’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
->>>>>>> 7650677bf8a0f314126b8cba2298b676bbad38ed
+
 
 ## 1. Local setup — Windows
 
