@@ -1,0 +1,19 @@
+# MekWok is a Python Flask app served by gunicorn. Netlify can't run that
+# server, so the app is hosted elsewhere (for example Render, using
+# render.yaml) and Netlify proxies every request to it.
+#
+# There is no build step: no package.json and nothing to compile.
+# Netlify still needs a publish folder, so app/static (public CSS, JS and
+# icons only) is used. The forced proxy below sends all requests to the
+# backend, so Flask keeps serving every page and asset itself.
+
+[build]
+  command = ""
+  publish = "app/static"
+
+# Replace this placeholder with the public URL of the deployed Flask backend.
+[[redirects]]
+  from = "/*"
+  to = "https://mekwok-web.onrender.com/:splat"
+  status = 200
+  force = true
