@@ -19,4 +19,4 @@ USER mekwok
 
 EXPOSE 8000
 
-CMD ["gunicorn", "--workers", "3", "--threads", "2", "--timeout", "60", "--access-logfile", "-", "--bind", "0.0.0.0:8000", "wsgi:app"]
+CMD ["sh", "-c", "gunicorn --workers 1 --threads 2 --timeout 60 --access-logfile - --bind 0.0.0.0:${PORT:-8000} wsgi:app"]

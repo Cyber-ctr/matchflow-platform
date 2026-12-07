@@ -3,7 +3,7 @@ services:
     name: mekwok-web
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: flask --app wsgi:app bootstrap-db && flask --app wsgi:app seed-assessments && gunicorn --workers 3 --threads 2 --timeout 60 --access-logfile - wsgi:app
+    startCommand: flask --app wsgi:app bootstrap-db && flask --app wsgi:app seed-assessments && gunicorn --workers 1 --threads 2 --timeout 60 --bind 0.0.0.0:$PORT --access-logfile - wsgi:app
     healthCheckPath: /api/v1/health
     envVars:
       - key: FLASK_ENV
