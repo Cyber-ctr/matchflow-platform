@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for mekwok on 2026-12-08T10:31:54Z
+# fly.toml app configuration file generated for mekwok on 2026-12-08T11:48:36Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
@@ -17,6 +17,6 @@ primary_region = 'iad'
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '1024mb'
   cpu_kind = 'shared'
   cpus = 1
