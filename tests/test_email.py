@@ -1,4 +1,8 @@
+import base64
+import json
 import smtplib
+from urllib.error import HTTPError
+from urllib.parse import parse_qs
 
 import pytest
 
@@ -83,6 +87,140 @@ def test_smtp_rejects_conflicting_tls_modes_without_connecting(app, monkeypatch)
         assert send_email('recipient@example.com', 'Welcome', 'Hello') is False
 
 
+def test_resend_email_uses_api_over_https(app, monkeypatch):
+    class FakeResponse:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    requests = []
+
+    def fake_urlopen(request, timeout):
+        requests.append((request, timeout))
+        return FakeResponse()
+
+    monkeypatch.setattr('app.services.email.urlopen', fake_urlopen)
+    app.config.update(
+        EMAIL_PROVIDER='resend',
+        RESEND_API_KEY='test-api-key',
+        MAIL_DEFAULT_SENDER='MekWOK <no-reply@example.com>',
+    )
+
+    with app.app_context():
+        sent = send_email('recipient@example.com', 'Welcome', 'Hello')
+
+    assert sent is True
+    request, timeout = requests[0]
+    assert request.full_url == 'https://api.resend.com/emails'
+    assert request.get_header('Authorization') == 'Bearer test-api-key'
+    assert request.get_header('Content-type') == 'application/json'
+    assert request.data.decode('utf-8') == (
+        '{"from": "MekWOK <no-reply@example.com>", '
+        '"to": ["recipient@example.com"], "subject": "Welcome", "text": "Hello"}'
+    )
+    assert timeout == 15
+
+
+def test_resend_requires_api_key_and_verified_sender(app, monkeypatch):
+    def unexpected_request(*_args, **_kwargs):
+        raise AssertionError('Resend must not be called without its credentials')
+
+    monkeypatch.setattr('app.services.email.urlopen', unexpected_request)
+    app.config.update(EMAIL_PROVIDER='resend', RESEND_API_KEY='', MAIL_DEFAULT_SENDER='')
+
+    with app.app_context():
+        assert send_email('recipient@example.com', 'Welcome', 'Hello') is False
+
+
+def test_resend_http_error_returns_false(app, monkeypatch):
+    def rejected_request(*_args, **_kwargs):
+        raise HTTPError('https://api.resend.com/emails', 401, 'Unauthorized', {}, None)
+
+    monkeypatch.setattr('app.services.email.urlopen', rejected_request)
+    app.config.update(
+        EMAIL_PROVIDER='resend',
+        RESEND_API_KEY='invalid-api-key',
+        MAIL_DEFAULT_SENDER='no-reply@example.com',
+    )
+
+    with app.app_context():
+        assert send_email('recipient@example.com', 'Welcome', 'Hello') is False
+
+
+def test_gmail_api_refreshes_token_and_sends_message(app, monkeypatch):
+    class FakeResponse:
+        def __init__(self, status, payload):
+            self.status = status
+            self.payload = payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return json.dumps(self.payload).encode('utf-8')
+
+    requests = []
+
+    def fake_urlopen(request, timeout):
+        requests.append((request, timeout))
+        if request.full_url == 'https://oauth2.googleapis.com/token':
+            return FakeResponse(200, {'access_token': 'test-access-token'})
+        return FakeResponse(200, {'id': 'gmail-message-id'})
+
+    monkeypatch.setattr('app.services.email.urlopen', fake_urlopen)
+    app.config.update(
+        EMAIL_PROVIDER='gmail_api',
+        GMAIL_CLIENT_ID='test-client-id',
+        GMAIL_CLIENT_SECRET='test-client-secret',
+        GMAIL_REFRESH_TOKEN='test-refresh-token',
+        MAIL_DEFAULT_SENDER='sender@gmail.com',
+    )
+
+    with app.app_context():
+        sent = send_email('recipient@example.com', 'Welcome', 'Hello')
+
+    assert sent is True
+    token_request, token_timeout = requests[0]
+    assert token_request.full_url == 'https://oauth2.googleapis.com/token'
+    assert parse_qs(token_request.data.decode('utf-8')) == {
+        'client_id': ['test-client-id'],
+        'client_secret': ['test-client-secret'],
+        'refresh_token': ['test-refresh-token'],
+        'grant_type': ['refresh_token'],
+    }
+    send_request, send_timeout = requests[1]
+    assert send_request.full_url == (
+        'https://gmail.googleapis.com/gmail/v1/users/me/messages/send'
+    )
+    assert send_request.get_header('Authorization') == 'Bearer test-access-token'
+    raw_message = json.loads(send_request.data.decode('utf-8'))['raw']
+    raw_message += '=' * (-len(raw_message) % 4)
+    decoded_message = base64.urlsafe_b64decode(raw_message).decode('utf-8')
+    assert 'From: sender@gmail.com' in decoded_message
+    assert 'To: recipient@example.com' in decoded_message
+    assert 'Subject: Welcome' in decoded_message
+    assert '\n\nHello\n' in decoded_message
+    assert token_timeout == send_timeout == 15
+
+
+def test_gmail_api_requires_oauth_credentials(app, monkeypatch):
+    def unexpected_request(*_args, **_kwargs):
+        raise AssertionError('Gmail API must not be called without OAuth credentials')
+
+    monkeypatch.setattr('app.services.email.urlopen', unexpected_request)
+    app.config.update(EMAIL_PROVIDER='gmail_api', MAIL_DEFAULT_SENDER='sender@gmail.com')
+
+    with app.app_context():
+        assert send_email('recipient@example.com', 'Welcome', 'Hello') is False
+
+
 def test_email_urls_use_the_configured_public_base_url(app):
     app.config['PUBLIC_BASE_URL'] = 'http://127.0.0.1:5000'
 
@@ -90,6 +228,23 @@ def test_email_urls_use_the_configured_public_base_url(app):
         url = build_public_url('verify.verify', token='example-token')
 
     assert url == 'http://127.0.0.1:5000/auth/verify/example-token'
+
+
+def test_email_urls_use_the_configured_public_base_url_without_request_context(app):
+    app.config['PUBLIC_BASE_URL'] = 'https://mekwok-platform.fly.dev'
+
+    with app.app_context():
+        url = build_public_url('verify.verify', token='example-token')
+
+    assert url == 'https://mekwok-platform.fly.dev/auth/verify/example-token'
+
+
+def test_email_urls_require_public_base_url_outside_request_context(app):
+    app.config['PUBLIC_BASE_URL'] = ''
+
+    with app.app_context():
+        with pytest.raises(RuntimeError, match='PUBLIC_BASE_URL'):
+            build_public_url('verify.verify', token='example-token')
 
 
 def test_email_urls_reject_invalid_public_base_url(app):
@@ -108,7 +263,7 @@ def test_send_test_email_command_reports_success(app, monkeypatch):
     )
 
     assert result.exit_code == 0
-    assert 'SMTP test email sent.' in result.output
+    assert 'Test email sent.' in result.output
 
 
 @pytest.mark.parametrize('delivery_succeeds', [True, False])

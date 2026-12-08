@@ -2,11 +2,14 @@ from urllib.parse import urljoin, urlparse
 
 
 def build_public_url(endpoint, **values):
-    from flask import current_app, url_for
+    from flask import current_app, has_request_context, url_for
 
-    path = url_for(endpoint, **values)
     base_url = current_app.config.get('PUBLIC_BASE_URL')
     if not base_url:
+        if not has_request_context():
+            raise RuntimeError(
+                'PUBLIC_BASE_URL is required to build URLs outside an active request.'
+            )
         return url_for(endpoint, _external=True, **values)
 
     parsed = urlparse(base_url)
@@ -19,6 +22,8 @@ def build_public_url(endpoint, **values):
         or parsed.password
     ):
         raise ValueError('PUBLIC_BASE_URL must be an HTTP(S) origin or base path.')
+    adapter = current_app.url_map.bind(parsed.netloc, url_scheme=parsed.scheme)
+    path = adapter.build(endpoint, values)
     return urljoin(base_url.rstrip('/') + '/', path.lstrip('/'))
 
 

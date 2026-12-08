@@ -182,19 +182,19 @@ def register_commands(app):
     @app.cli.command('send-test-email')
     @click.argument('recipient')
     def send_test_email(recipient):
-        """Send a one-off SMTP test message to a recipient address."""
+        """Send a one-off test message to a recipient address."""
         from app.services.email import send_email
 
         if send_email(
             recipient,
-            'MekWOK SMTP test',
-            'This is a test message from MekWOK. SMTP delivery is working.',
+            'MekWOK email test',
+            'This is a test message from MekWOK. Email delivery is working.',
         ):
-            click.echo('SMTP test email sent.')
+            click.echo('Test email sent.')
             return
         raise click.ClickException(
-            'SMTP test failed. Check MAIL_SERVER, MAIL_PORT, MAIL_USERNAME, '
-            'MAIL_PASSWORD, and the application logs.'
+            'Test email failed. Check EMAIL_PROVIDER, the provider credentials, '
+            'MAIL_DEFAULT_SENDER, and the application logs.'
         )
 
     @app.cli.command('bootstrap-db')
@@ -284,7 +284,7 @@ def register_commands(app):
         else:
             click.echo(
                 'Administrator created, but verification email could not be sent. '
-                'Check SMTP settings; the account can request a resend at /auth/verify.',
+                'Check email provider settings; the account can request a resend at /auth/verify.',
                 err=True,
             )
 

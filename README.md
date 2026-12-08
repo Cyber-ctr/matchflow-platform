@@ -40,9 +40,9 @@ MekWOK is a mobile-first talent marketplace for Cameroon, connecting employers a
 
 ## Important production note
 
-This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MekWOK’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
+This repository is a production-oriented foundation, but it is not a claim that every external integration is live. Email delivery and payment processing require provider credentials and business onboarding. MekWOK’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
 
-This repository is a production-oriented foundation, but it is not a claim that every external integration is live. SMTP delivery and payment processing require provider credentials and business onboarding. MekWok’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
+This repository is a production-oriented foundation, but it is not a claim that every external integration is live. Email delivery and payment processing require provider credentials and business onboarding. MekWok’s planned payment provider is PayUnit, but checkout and disbursements are not connected: the billing flow only creates pending references, and apprenticeship allowance transfers must be arranged manually until the official PayUnit API details, merchant setup, and callback verification are implemented.
 
 
 ## 1. Local setup — Windows
@@ -63,9 +63,31 @@ python run.py
 
 Open `http://127.0.0.1:5000`.
 
-### Email delivery with Gmail / Google Workspace
+### Email delivery
 
-The app sends verification and password-reset emails through the configured SMTP server. For Gmail, enable 2-Step Verification and create an App Password in your Google Account. Use that App Password—not your normal Google password—for `MAIL_PASSWORD`.
+The app sends verification and password-reset emails through the configured provider. For Gmail SMTP, enable 2-Step Verification and create an App Password in your Google Account. Use that App Password—not your normal Google password—for `MAIL_PASSWORD`.
+
+For Fly.io, use the Resend HTTPS API instead of SMTP because outbound SMTP may be blocked. Create a Resend account, verify a domain you control, and create an API key. The current Resend free plan lists 3,000 emails/month with a 100/day limit; check its [pricing page](https://resend.com/pricing) for current limits.
+
+Set these in Fly secrets, replacing the sender with an address at your verified domain:
+
+```powershell
+fly secrets set -a mekwok-platform EMAIL_PROVIDER=resend RESEND_API_KEY=re_... MAIL_DEFAULT_SENDER="MekWOK <no-reply@yourdomain.com>" PUBLIC_BASE_URL=https://mekwok-platform.fly.dev
+```
+
+Set `PUBLIC_BASE_URL` to your actual public HTTPS domain if you use a custom domain. After adding secrets, test with:
+
+```powershell
+fly ssh console -a mekwok-platform -C "flask --app wsgi:app send-test-email you@example.com"
+```
+
+Then request a fresh verification email from the deployed site. A successful provider API response means the provider accepted the message; check the provider's email logs and spam folder if it is not in the inbox.
+
+#### Gmail API alternative
+
+If you do not control a sending domain, the app can send through the Gmail API over HTTPS using an account you control. Enable the Gmail API in a Google Cloud project, configure an OAuth consent screen and OAuth client, then obtain a refresh token for the `https://www.googleapis.com/auth/gmail.send` scope. Set `EMAIL_PROVIDER=gmail_api`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `MAIL_DEFAULT_SENDER` (the authorized Gmail address), and `PUBLIC_BASE_URL` (the deployed HTTPS origin) as Fly secrets. `PUBLIC_BASE_URL` is required when CLI commands generate verification links outside a web request. Do not use a Gmail App Password for this API flow.
+
+For a personal Gmail account, the OAuth consent screen is an External app. A refresh token issued while the app is in Testing mode can expire after seven days; review Google's publishing and verification requirements before relying on it in production. Keep OAuth credentials and refresh tokens in Fly secrets, not source control or chat.
 
 The `.env.example` file contains SMTP placeholders. Add the values to your local `.env` without overwriting existing secrets:
 
@@ -119,7 +141,7 @@ After installing dependencies:
 flask --app wsgi:app create-admin
 ```
 
-With SMTP configured, this sends a verification link to the admin email. Set `MAIL_*` and `PUBLIC_BASE_URL` in `.env`; if delivery fails, the command reports it, and the admin can request another link at `/auth/verify` after logging in. Then use the email/password you supplied at `/auth/login`.
+With an email provider configured, this sends a verification link to the admin email. Set the provider settings and `PUBLIC_BASE_URL` in `.env`; if delivery fails, the command reports it, and the admin can request another link at `/auth/verify` after logging in. Then use the email/password you supplied at `/auth/login`.
 
 ## 4. PostgreSQL
 
@@ -163,7 +185,7 @@ The included `render.yaml` provisions a web service and PostgreSQL database. For
 3. Review the generated database connection.
 4. Set `TRUSTED_HOSTS` to your real domain once known.
 5. Set `SESSION_COOKIE_SECURE=1`.
-6. Configure SMTP before relying on password-reset email.
+6. Configure an email provider before relying on verification or password-reset email. On Fly.io, use the Resend API option above rather than SMTP.
 7. Configure Redis for rate limiting when you have multiple instances.
 
 For production, prefer a managed Redis/Valkey service rather than the in-memory limiter store.
@@ -204,7 +226,7 @@ MekWOK_Production/
 ## 8. Recommended next engineering steps
 
 1. Integrate PayUnit checkout and disbursements through `app/services/payments.py` after obtaining the official API specification and merchant credentials; verify callbacks against PayUnit transaction status before updating payment records.
-2. Configure SMTP for email verification. Verified email is required for applications, messaging, job posting, billing and identity/business verification requests.
+2. Configure an email provider for email verification. Verified email is required for applications, messaging, job posting, billing and identity/business verification requests. Use the Resend API on Fly.io rather than SMTP.
 3. Configure the generic manual identity/business review process to match applicable compliance rules before requesting sensitive evidence; the current workflow does not collect identity documents.
 4. Set `RATELIMIT_STORAGE_URI` to a shared Redis/Valkey URL for multi-instance deployments. Docker Compose includes a Valkey service for local and self-hosted use.
 5. Configure `SENTRY_DSN` to enable error monitoring; application logs are emitted as JSON to stdout.

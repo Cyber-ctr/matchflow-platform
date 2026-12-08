@@ -94,7 +94,7 @@ def register():
         current_app.logger.info('Verification email sent for user_id=%s', user.id)
     else:
         if current_app.config.get('TESTING') or current_app.debug:
-            current_app.logger.info('SMTP is not configured; verification email was not sent')
+            current_app.logger.info('Email provider is not configured or delivery failed')
         else:
             current_app.logger.warning(
                 'Verification email could not be delivered for user_id=%s',

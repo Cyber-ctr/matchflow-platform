@@ -30,7 +30,7 @@ def request_reset():
         from flask import current_app
         if not sent:
             if current_app.config.get('TESTING') or current_app.debug:
-                current_app.logger.info('SMTP is not configured; password reset email was not sent')
+                current_app.logger.info('Email provider is not configured or delivery failed')
             else:
                 current_app.logger.warning('Password reset email could not be delivered')
     flash('If an account exists for that email, a reset link has been generated.', 'success')
